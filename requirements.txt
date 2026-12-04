@@ -1,0 +1,15 @@
+# Détection de plaque (YOLOv8-nano, entraînement CPU)
+ultralytics>=8.3.0
+# Vision / prétraitement / segmentation
+opencv-python>=4.9
+numpy>=1.26
+scikit-image>=0.22
+# Classification des caractères (K-NN, SVM)
+scikit-learn>=1.4
+joblib>=1.3
+# Visualisation
+matplotlib>=3.8
+# Téléchargement du dataset
+kaggle>=1.6
+# Barres de progression
+tqdm>=4.66

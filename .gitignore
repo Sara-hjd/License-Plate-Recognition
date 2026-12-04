@@ -1,0 +1,48 @@
+# --- Données et modèles (volumineux, régénérables) -------------------------
+# On ignore tout le contenu de data/ et models/ mais on garde l'arborescence
+# grâce aux fichiers .gitkeep.
+/data/*
+!/data/*/
+/data/*/*
+!/data/*/.gitkeep
+/models/*
+!/models/.gitkeep
+
+# Sorties générées (visualisations, prédictions)
+/outputs/*
+!/outputs/.gitkeep
+
+# Artefacts ultralytics
+runs/
+*.pt
+*.onnx
+
+# Archives de dataset
+*.zip
+
+# Identifiants Kaggle (ne jamais committer)
+kaggle.json
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
