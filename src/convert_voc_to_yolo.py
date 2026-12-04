@@ -2,7 +2,8 @@
 
 Pour chaque image de data/raw :
     1. chargement de l'image et de son XML (boîtes [xmin, ymin, xmax, ymax] en pixels) ;
-    2. prétraitement (src.preprocessing) : redimensionnement 320x320 + ouverture/fermeture ;
+    2. prétraitement (src.preprocessing) : redimensionnement 320x320 (letterbox) ; l'ouverture/
+       fermeture est désactivée par défaut à cette résolution (--morph-kernel 1) ;
     3. application aux boîtes de la même transformation géométrique que l'image
        (échelle + padding du letterbox) ;
     4. écriture d'un .txt YOLO : une ligne `class x_center y_center width height`,
@@ -19,7 +20,7 @@ Sortie :
 
 Usage :
     python -m src.convert_voc_to_yolo
-    python -m src.convert_voc_to_yolo --resize-mode stretch --morph-kernel 0 --seed 42
+    python -m src.convert_voc_to_yolo --resize-mode stretch --morph-kernel 3 --seed 42
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ import numpy as np
 from tqdm import tqdm
 
 from src.paths import IMG_SIZE, RAW_ANNOTATIONS_DIR, RAW_IMAGES_DIR, YOLO_DIR
-from src.preprocessing import load_image, preprocess_image, transform_boxes
+from src.preprocessing import YOLO_MORPH_KERNEL, load_image, preprocess_image, transform_boxes
 
 # Le dataset n'a qu'une classe, nommée « licence » dans les XML.
 CLASSES: dict[str, int] = {"licence": 0}
@@ -171,7 +172,7 @@ def convert_dataset(
     out_dir: Path = YOLO_DIR,
     size: int = IMG_SIZE,
     resize_mode: str = "letterbox",
-    morph_kernel: int = 3,
+    morph_kernel: int = YOLO_MORPH_KERNEL,
     val_ratio: float = 0.2,
     seed: int = 42,
 ) -> dict:
@@ -275,7 +276,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, default=YOLO_DIR)
     p.add_argument("--size", type=int, default=IMG_SIZE)
     p.add_argument("--resize-mode", choices=["letterbox", "stretch"], default="letterbox")
-    p.add_argument("--morph-kernel", type=int, default=3, help="Noyau d'ouverture/fermeture (<=1 pour désactiver).")
+    p.add_argument("--morph-kernel", type=int, default=YOLO_MORPH_KERNEL,
+                   help="Noyau impair d'ouverture/fermeture (1 = désactivé, défaut ; voir docs/explications.md).")
     p.add_argument("--val-ratio", type=float, default=0.2)
     p.add_argument("--seed", type=int, default=42)
     a = p.parse_args(argv)

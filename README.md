@@ -4,6 +4,12 @@ Projet universitaire de vision par ordinateur : à partir d'une image de voiture
 
 - **Dataset** : [Car License Plate Detection](https://www.kaggle.com/datasets/andrewmvd/car-plate-detection) (Kaggle, `andrewmvd/car-plate-detection`) : 433 images PNG, annotations Pascal VOC (XML), une classe `licence`.
 - **Contrainte** : CPU uniquement (YOLOv8-nano, `imgsz=320`).
+- **Explications pas à pas** (notions, exemples chiffrés, lecture des résultats) : [docs/explications.md](docs/explications.md).
+
+## Auteures
+
+- **Sara Hajdaoui** ([@Sara-hjd](https://github.com/Sara-hjd))
+- **Marwa Khabarate** ([@MARWAKHABARTE](https://github.com/MARWAKHABARTE))
 
 ## Pipeline
 
@@ -17,7 +23,7 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 
 | Phase | Contenu | Fichiers |
 |---|---|---|
-| **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement) et ouverture puis fermeture morphologique (OpenCV) | `src/preprocessing.py` |
+| **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement). Ouverture puis fermeture morphologique (OpenCV), appliquées surtout à la plaque binarisée en pleine résolution, avant la segmentation | `src/preprocessing.py` |
 | **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation Otsu ou adaptative, `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
 | **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV`) comparés sur deux types de features : **pixels bruts** (20x20 ou 28x28, normalisés) et **HOG** (skimage) | `src/features.py`, `src/train_classifier.py` |
 | **4. Inférence** | Image → chaîne alphanumérique complète de la plaque | `src/recognize.py` |
@@ -29,7 +35,9 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 ├── data/
 │   ├── raw/          images/ + annotations/ Kaggle         (ignoré par git)
 │   ├── yolo/         images/{train,val} labels/{train,val} data.yaml meta.json (ignoré)
+│   ├── plates/       plaques recadrées en pleine résolution (ignoré)
 │   └── chars/        caractères segmentés + labels         (ignoré)
+├── docs/explications.md  explications détaillées de chaque étape
 ├── models/           poids YOLO, modèles .joblib            (ignoré)
 ├── notebooks/        exploration et démonstration
 ├── outputs/          figures de contrôle, prédictions       (ignoré)
@@ -54,6 +62,8 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 Python 3.10 à 3.12 recommandé.
 
 ```bash
+git clone https://github.com/Sara-hjd/License-Plate-Recognition.git
+cd License-Plate-Recognition
 python3.11 -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install --upgrade pip
@@ -96,19 +106,29 @@ Le script range les fichiers dans `data/raw/images/` et `data/raw/annotations/`,
 # 1. Données
 python -m src.download_dataset
 
-# 2. Prétraitement + conversion VOC -> YOLO (320x320, letterbox, ouverture/fermeture 3x3, split 80/20, seed 42)
+# 2. Prétraitement + conversion VOC -> YOLO (320x320, letterbox, split 80/20, seed 42)
 python -m src.convert_voc_to_yolo
-#    options : --resize-mode stretch | --morph-kernel 0 (désactive) | --val-ratio 0.2 | --seed 42
+#    options : --resize-mode stretch | --morph-kernel 3 (noyau impair ; 1 = désactivé, défaut) | --val-ratio 0.2 | --seed 42
 
 # 3. Vérification de la conversion (figure dans outputs/yolo_labels_check.png)
 python -m src.check_yolo_labels --n 3
 
 # (optionnel) aperçu du prétraitement seul
 python -m src.preprocessing --input data/raw/images --output outputs/preprocessed --limit 10
+
+# 4. Entraînement YOLOv8n sur CPU (100 epochs max, arrêt anticipé si 20 epochs sans progrès)
+#    puis évaluation sur val + galeries outputs/detector_val_{success,failures}.png
+python -m src.train_detector            # ~10 min sur un CPU récent
+python -m src.train_detector --eval-only
+
+# 5. Détection + recadrage des plaques en pleine résolution (data/plates/<split>/)
+python -m src.detect_plate --split val
+python -m src.detect_plate --image chemin/vers/voiture.png
 ```
 
 ### Choix de conception
 
+- **Pas de morphologie sur les images 320x320 de YOLO** : à cette taille, une plaque fait ~20 px de haut. Une ouverture/fermeture 3x3 efface les traits des caractères (netteté de la zone plaque divisée par 3). La morphologie est donc appliquée à la plaque binarisée en pleine résolution, avant la segmentation. Les noyaux pairs sont interdits car ils décalent l'image.
 - **Letterbox plutôt qu'étirement** : redimensionner en 320x320 sans conserver le ratio déforme les caractères, ce qui fausserait le filtrage par ratio hauteur/largeur de la segmentation. Le mode `stretch` reste disponible pour comparer.
 - **Boîtes et images transformées ensemble** : les boîtes VOC subissent la même transformation (échelle + padding) que l'image, puis sont normalisées par 320. `data/yolo/meta.json` conserve les paramètres de chaque image pour faire l'opération inverse.
 - **Recadrage de la plaque en pleine résolution** : à l'inférence, la boîte prédite à 320x320 est ramenée dans le repère de l'image originale (`inverse_transform_boxes`). Les caractères sont segmentés sur ce recadrage, plus net qu'un recadrage à 320 px.
@@ -129,7 +149,7 @@ Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.cs
 - [x] Téléchargement et organisation du dataset
 - [x] Phase 1 : prétraitement (resize 320x320 + ouverture/fermeture)
 - [x] Conversion VOC → YOLO + split 80/20 + `data.yaml` + vérification
-- [ ] Phase 2a : entraînement et inférence YOLOv8n
+- [x] Phase 2a : entraînement et évaluation YOLOv8n, détection et recadrage des plaques
 - [ ] Phase 2b : segmentation des caractères
 - [ ] Phase 3 : labels des caractères, features (pixels bruts / HOG), K-NN / SVM
 - [ ] Phase 4 : pipeline de reconnaissance de bout en bout

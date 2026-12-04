@@ -4,6 +4,15 @@ Opérations imposées par le sujet :
     1. redimensionnement en 320x320 ;
     2. opérations morphologiques d'ouverture puis de fermeture (OpenCV).
 
+Où appliquer la morphologie ? (choix validé, mesures dans docs/explications.md)
+    - Images 320x320 pour YOLO : DÉSACTIVÉE par défaut (YOLO_MORPH_KERNEL = 1). À 320 px,
+      une plaque fait ~20 px de haut et un trait de caractère 1 à 2 px : un noyau 3x3 efface
+      ces traits (la netteté de la plaque tombe à ~32 %), alors que ce sont justement les
+      indices visuels qui aident YOLO à reconnaître une plaque.
+    - Plaque recadrée en pleine résolution, APRÈS binarisation : c'est là que l'ouverture
+      (retirer les petits points parasites) et la fermeture (reboucher les caractères
+      coupés) servent vraiment, juste avant la segmentation (PLATE_MORPH_KERNEL = 3).
+
 Deux modes de redimensionnement sont proposés :
     - "letterbox" (défaut) : on conserve le ratio largeur/hauteur et on complète avec
       des bandes grises (valeur 114, comme ultralytics). Les caractères de la plaque ne
@@ -31,6 +40,8 @@ import numpy as np
 
 DEFAULT_SIZE = 320
 PAD_VALUE = 114
+YOLO_MORPH_KERNEL = 1  # 1 = identité : pas de morphologie sur les images 320x320 de YOLO
+PLATE_MORPH_KERNEL = 3  # pour la plaque binarisée en pleine résolution (segmentation)
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
 
 
@@ -128,9 +139,14 @@ _KERNEL_SHAPES = {"rect": cv2.MORPH_RECT, "ellipse": cv2.MORPH_ELLIPSE, "cross":
 
 
 def make_kernel(size: int = 3, shape: str = "rect") -> np.ndarray:
-    """Élément structurant carré de côté `size` (rect, ellipse ou cross)."""
-    if size < 1:
-        raise ValueError("La taille du noyau doit être >= 1")
+    """Élément structurant carré de côté `size` (rect, ellipse ou cross).
+
+    La taille doit être impaire : avec un noyau pair (2x2, 4x4), le centre tombe entre deux
+    pixels et OpenCV décale l'image (de 2 px pour une ouverture+fermeture 2x2), ce qui
+    désaligne l'image et ses boîtes.
+    """
+    if size < 1 or size % 2 == 0:
+        raise ValueError(f"La taille du noyau doit être impaire et >= 1 (reçu {size})")
     return cv2.getStructuringElement(_KERNEL_SHAPES[shape], (size, size))
 
 
@@ -148,6 +164,7 @@ def open_close(img: np.ndarray, kernel_size: int = 3, shape: str = "rect", itera
     """Ouverture puis fermeture. Fonctionne sur une image couleur (canal par canal) ou en niveaux de gris.
 
     `kernel_size <= 1` désactive l'opération (un noyau 1x1 est l'identité).
+    `iterations` > 1 revient à utiliser un noyau plus grand.
     """
     if kernel_size <= 1:
         return img
@@ -161,10 +178,11 @@ def preprocess_image(
     img: np.ndarray,
     size: int = DEFAULT_SIZE,
     resize_mode: str = "letterbox",
-    morph_kernel: int = 3,
+    morph_kernel: int = YOLO_MORPH_KERNEL,
     morph_shape: str = "rect",
 ) -> tuple[np.ndarray, ResizeMeta]:
-    """Prétraitement de la phase 1 : redimensionnement en `size`x`size`, puis ouverture et fermeture.
+    """Prétraitement de la phase 1 : redimensionnement en `size`x`size`, puis ouverture et fermeture
+    (désactivées par défaut à cette résolution, voir l'en-tête du module).
 
     C'est la même fonction qui sert à la création du dataset YOLO et à l'inférence,
     ce qui garantit la cohérence entre l'entraînement et la prédiction.
@@ -179,7 +197,7 @@ def _cli() -> None:
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--size", type=int, default=DEFAULT_SIZE)
     p.add_argument("--resize-mode", choices=["letterbox", "stretch"], default="letterbox")
-    p.add_argument("--morph-kernel", type=int, default=3, help="Taille du noyau (<=1 pour désactiver).")
+    p.add_argument("--morph-kernel", type=int, default=YOLO_MORPH_KERNEL, help="Taille impaire du noyau (1 = désactivé).")
     p.add_argument("--morph-shape", choices=list(_KERNEL_SHAPES), default="rect")
     p.add_argument("--limit", type=int, default=0, help="Nombre max d'images (0 = toutes).")
     a = p.parse_args()
