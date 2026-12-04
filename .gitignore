@@ -16,6 +16,8 @@
 runs/
 *.pt
 *.onnx
+# Exception : le détecteur entraîné (6,5 Mo) est versionné pour éviter de réentraîner
+!/models/yolov8n_plate.pt
 
 # Archives de dataset
 *.zip

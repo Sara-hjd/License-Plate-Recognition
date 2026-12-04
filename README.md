@@ -38,7 +38,7 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── plates/       plaques recadrées en pleine résolution (ignoré)
 │   └── chars/        caractères segmentés + labels         (ignoré)
 ├── docs/explications.md  explications détaillées de chaque étape
-├── models/           poids YOLO, modèles .joblib            (ignoré)
+├── models/           yolov8n_plate.pt versionné ; autres poids et .joblib ignorés
 ├── notebooks/        exploration et démonstration
 ├── outputs/          figures de contrôle, prédictions       (ignoré)
 ├── src/
@@ -116,10 +116,12 @@ python -m src.check_yolo_labels --n 3
 # (optionnel) aperçu du prétraitement seul
 python -m src.preprocessing --input data/raw/images --output outputs/preprocessed --limit 10
 
-# 4. Entraînement YOLOv8n sur CPU (100 epochs max, arrêt anticipé si 20 epochs sans progrès)
-#    puis évaluation sur val + galeries outputs/detector_val_{success,failures}.png
-python -m src.train_detector            # ~10 min sur un CPU récent
+# 4. Détecteur YOLOv8n : le modèle entraîné models/yolov8n_plate.pt est fourni dans le dépôt,
+#    il n'est donc PAS nécessaire de réentraîner. Pour vérifier ses performances sur val
+#    (+ galeries outputs/detector_val_{success,failures}.png) :
 python -m src.train_detector --eval-only
+#    Pour réentraîner (100 epochs max, arrêt anticipé si 20 epochs sans progrès, ~10 min sur CPU) :
+#    python -m src.train_detector       (écrase models/yolov8n_plate.pt)
 
 # 5. Détection + recadrage des plaques en pleine résolution (data/plates/<split>/)
 python -m src.detect_plate --split val
