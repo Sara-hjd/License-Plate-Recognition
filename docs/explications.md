@@ -181,6 +181,8 @@ Entraînement : **88 epochs en 10 min** sur CPU (Apple M4 Pro). L'arrêt anticip
 
 À titre de comparaison, après seulement 2 epochs on avait mAP50 = 0,54 et mAP50-95 = 0,25.
 
+> ⚠️ **Ces chiffres sont optimistes** : 36 images de val ont une copie exacte dans train. Sur les 51 images de val sans copie, on obtient mAP50 = **0,863** et mAP50-95 = **0,434**. Voir la section « Images en double » en fin de document.
+
 Image par image (`outputs/detector_val_per_image.json`), avec la règle « chaque plaque trouvée avec IoU ≥ 0,5 et aucune boîte en trop » : **80 images réussies sur 87**.
 
 ### Comment lire les résultats
@@ -259,3 +261,180 @@ La vraie boîte est `(226 ; 125 ; 419 ; 173)`, soit une IoU de **0,90**.
 ### À retenir pour l'étape suivante (segmentation)
 
 Les photos d'origine sont petites (souvent 400x300), donc les plaques recadrées le sont aussi : de 30 à 220 px de large, avec des caractères de 10 à 40 px de haut. Avant de binariser, il faudra **agrandir chaque plaque à une hauteur fixe** (par exemple 100 px). Sinon, même la morphologie 3x3 risque d'abîmer les caractères des plus petites plaques.
+
+---
+
+## Étape 2c — Segmentation des caractères
+
+### Ce que fait l'étape
+
+Pour chaque plaque recadrée (`data/plates/all/`, 479 plaques), `src/segment_chars.py` isole chaque caractère et le sauvegarde en noir et blanc dans `data/chars/segmented/<plaque>/00.png, 01.png…`, dans l'ordre de lecture. Ces petites images serviront à entraîner K-NN et SVM (étape 3).
+
+```
+plaque ─► agrandie à 200 px ─► gris ─► binaire (caractères en blanc) ─► ouverture/fermeture
+       ─► contours ─► filtrage (garder ce qui ressemble à un caractère) ─► tri ─► caractères
+```
+
+### Avant de commencer : quels types de plaques contient le dataset ?
+
+Nous avons regardé un échantillon aléatoire de **60 plaques** (graine fixe) :
+
+| Origine | Part | Exemples | Format typique |
+|---|---|---|---|
+| Inde | ~37 % | KL01CA2555, MH12BG7237 | 2 lettres (État) + 2 chiffres + 1-2 lettres + 4 chiffres = **9-10 caractères** |
+| Royaume-Uni | ~18 % | G526JHD, OX65AWD (jaune à l'arrière) | 2 lettres + 2 chiffres + 3 lettres = **7 caractères** |
+| États-Unis / Canada | ~12 % | YNTZDBG (Virginie), HNYCHIL3 (New York) | plaques « personnalisées », 5 à 8 caractères |
+| Autres pays d'Europe | ~5 % | 26-SPF-4 (Pays-Bas), AB44887 (Danemark) | 6-7 caractères |
+| Autres pays d'Asie | ~3 % | SDN7484U (Singapour), une plaque en **écriture thaï** | — |
+| Fantaisie / inconnu | ~12 % | BATMAN, KWID (plaque de concession) | variable |
+| Illisible (flou, minuscule) | ~13 % | — | — |
+
+**Ce que ça change pour nous :**
+- L'alphabet à reconnaître : **26 lettres latines + 10 chiffres = 36 classes**. Les plaques thaïes sont trop rares pour être apprises, on les écartera.
+- L'histogramme du nombre de caractères trouvés (plus bas) a deux pics, à **7** et à **10**. Ce sont exactement les formats britannique et indien.
+- Certaines paires se ressemblent beaucoup selon la police : **O/0, I/1, B/8, S/5, Z/2, G/6**. Le format peut aider (sur une plaque indienne, les positions 3-4 sont toujours des chiffres).
+- Certaines lettres (Q, X, Z…) seront rares : peu d'exemples pour les apprendre.
+- Il existe des **plaques sur 2 lignes** (environ 7 % de l'échantillon, souvent indiennes), et des plaques **claires sur fond sombre** (noires, rouges, vertes : environ 14 %).
+
+### 1. Agrandir la plaque à une hauteur fixe : 200 px
+
+**Pourquoi une hauteur fixe ?** Les plaques recadrées vont de 16 à 145 px de haut (42 px en médiane). Les seuils de filtrage (« un caractère fait au moins 15 % de la hauteur ») et la taille du noyau morphologique n'ont de sens que si toutes les plaques sont à la même échelle. On garde les proportions : seule la hauteur est fixée.
+
+**Pourquoi 200 et pas 100 ?** Nous avons mesuré. Le noyau morphologique imposé fait **3x3 pixels**, une taille fixe. À 100 px de haut, l'espace entre deux caractères ne fait parfois que 1 à 2 px : la **fermeture 3x3 colle les caractères voisins** (« 5514 » devient une seule tache), et l'**ouverture efface les traits fins**. À 200 px, ces espaces font 4 à 10 px, et le 3x3 devient un petit nettoyage sans danger.
+
+| Hauteur (adaptatif, bloc = ¼ de la hauteur, C = 10, ouverture/fermeture 3x3) | Plaques avec le bon nombre de caractères | Sans morphologie |
+|---|---|---|
+| 100 px | 47 % | 79 % |
+| 150 px | 63 % | 79 % |
+| **200 px** | **77 %** | 79 % |
+
+Sans morphologie, la hauteur ne change rien (79 % partout). C'est bien le noyau 3x3, trop gros pour les petites plaques, qui fait chuter le score à 100 px.
+
+*Exemple chiffré : Cars0 est recadrée en 224x69 px, puis agrandie ×2,9 → 649x200 px.*
+
+L'agrandissement n'ajoute pas de détails réels : il « étire » les pixels existants (interpolation bicubique). Il sert seulement à ce que le noyau 3x3 soit petit par rapport aux caractères.
+
+### 2. Niveaux de gris
+
+On passe de 3 valeurs par pixel (bleu, vert, rouge) à une seule : la **luminosité**, de 0 (noir) à 255 (blanc). La couleur ne sert pas à lire un caractère, seul le contraste compte.
+
+### 3. Binarisation : Otsu ou seuillage adaptatif ?
+
+**Binariser** = décider, pour chaque pixel, s'il appartient à un caractère (blanc, 255) ou au fond (noir, 0). Il faut choisir un **seuil**.
+
+**Otsu (seuil global).** Otsu regarde l'histogramme de tous les niveaux de gris de l'image. Il cherche le seuil qui sépare le mieux deux groupes, les pixels sombres et les pixels clairs, en rendant chaque groupe le plus homogène possible. Il donne **un seul seuil pour toute l'image**.
+- *Exemple (Cars0)* : Otsu choisit le seuil **86**.
+- Problème : à cause d'une ombre, le fond de la plaque vaut **88** à gauche et **101** à droite. 88 est à 2 niveaux du seuil : avec un peu de bruit, une partie du fond de gauche bascule du côté des caractères.
+
+**Seuillage adaptatif (seuil local).** Pour chaque pixel, on calcule la **moyenne de ses voisins** dans un carré de 51x51 px (pondérée, les voisins proches comptent plus). Le pixel est un caractère s'il est plus sombre que cette moyenne locale moins C = 10. Chaque zone a donc **son propre seuil**, ce qui gère naturellement les ombres et les reflets.
+- *Exemple (Cars0)* :
+  - un pixel du « K » vaut **7**, la moyenne autour de lui **52,3**, donc le seuil est 52,3 − 10 = 42,3. Comme 7 < 42,3, c'est un **caractère** (blanc) ;
+  - un pixel du fond vaut **113**, la moyenne autour **96,2**, donc le seuil est 86,2. Comme 113 > 86,2, c'est du **fond** (noir).
+- **Taille du bloc (51)** : environ ¼ de la hauteur de la plaque. Il doit être plus grand qu'un trait de caractère, sinon l'intérieur d'un trait épais est comparé à lui-même et devient « fond ».
+- **C (10)** : la marge demandée. Avec un C trop petit, le moindre grain de bruit devient blanc ; avec un C trop grand, les caractères pâles disparaissent.
+
+**Comment on a choisi : avec des mesures.** Le dataset ne dit pas combien de caractères contient chaque plaque. Nous avons donc **lu à la main 43 plaques** tirées au hasard (`annotations/plates_reference_sample.csv` : texte, nombre de caractères, polarité, pays ; les doublons et les plaques illisibles sont exclus). Pour chaque réglage, on compte les plaques où la segmentation trouve **exactement** le bon nombre de caractères. 66 réglages ont été testés (`python -m src.segment_chars --compare`) :
+
+| Méthode (200 px, ouverture/fermeture 3x3) | Nombre exact | À ±1 près | Erreur moyenne | Polarité correcte |
+|---|---|---|---|---|
+| Otsu (meilleur réglage) | 63 % | 67 % | 1,7 caractère | 95 % |
+| **Adaptatif, bloc 51, C = 10 (retenu)** | **77 %** | **91 %** | **0,5 caractère** | **100 %** |
+
+L'adaptatif l'emporte nettement. Otsu « rate » en moyenne 1,7 caractère par plaque : sur les plaques avec ombre ou reflet, des caractères entiers se fondent dans le fond.
+
+> Limite de la mesure : 43 plaques, c'est peu. Une différence d'une seule plaque fait varier le score de 2,3 points. Seuls les écarts nets (comme 77 % contre 63 %) sont fiables.
+
+### 4. Caractères clairs ou sombres : la polarité
+
+Les caractères doivent **toujours finir en blanc**, car c'est ce que `findContours` cherche. Or certaines plaques ont des caractères sombres sur fond clair (environ 86 %), d'autres l'inverse (plaques noires, rouges ou vertes).
+
+**Notre méthode : essayer les deux et garder celle qui donne le plus de caractères plausibles.**
+- Hypothèse « caractères sombres » : on binarise l'image telle quelle.
+- Hypothèse « caractères clairs » : on binarise l'image **inversée** (255 − gris), où les caractères clairs deviennent sombres.
+
+*Exemple (Cars0)* : l'hypothèse « sombres » donne **10** caractères plausibles, l'hypothèse « claires » seulement **2**. On garde « sombres ».
+
+Sur les 43 plaques de référence, la polarité est juste **dans 100 % des cas**, y compris pour PEN 15 (blanc sur noir) et MH 01 DB 0001 (blanc sur vert). Sur les 479 plaques : 389 « sombres sur clair » et 90 « claires sur sombre ».
+
+### 5. Ouverture et fermeture 3x3 sur l'image binaire
+
+Rappel (étape 1.3) : l'**ouverture** supprime les petites taches blanches, et la **fermeture** rebouche les petits trous et les petites coupures dans les caractères.
+
+*Avant/après sur Cars0* (`outputs/segmentation_steps_Cars0_0.png`) :
+
+| Image | Nombre de taches blanches |
+|---|---|
+| Binaire brute | 59 |
+| Après ouverture 3x3 | 45 (14 grains de bruit supprimés) |
+| Après fermeture 3x3 | 35 (morceaux recollés) |
+
+**Mesure honnête :** à 200 px, la morphologie ne change presque pas le nombre de caractères trouvés (77 % avec, 79 % sans, soit une seule plaque d'écart sur 43). Elle produit des caractères plus propres. À 100 px, elle était **nuisible** (47 % contre 79 %). C'est pour ça que la hauteur de 200 px et le noyau 3x3 vont ensemble.
+
+### 6. Contours et filtrage
+
+**Contour** = la ligne qui fait le tour d'une tache blanche. `cv2.findContours` les trouve tous.
+
+**Mode `RETR_CCOMP`.** Souvent, le **cadre** de la plaque forme une grande tache blanche qui entoure les caractères. Le mode le plus simple (`RETR_EXTERNAL`) ne garderait que les contours les plus extérieurs : le cadre, sans les caractères ! `RETR_CCOMP` donne le contour extérieur de **chaque** tache, même si elle est à l'intérieur d'une autre, et range à part les contours des trous (l'intérieur d'un « 0 » ou d'un « 8 »), que l'on ignore.
+
+Pour chaque contour, on calcule sa **boîte englobante** (x, y, largeur w, hauteur h), puis on applique des règles :
+
+| Règle | Seuil | Ce qu'elle élimine |
+|---|---|---|
+| Hauteur / hauteur de la plaque | entre 0,15 et 0,80 | grains, vis, petits textes (trop petits) ; cadre (trop grand) |
+| Largeur / hauteur | entre 0,08 et 1,2 | cadre, bandes, tirets, caractères collés (trop larges) |
+| Aire de la boîte / aire de la plaque | entre 0,2 % et 15 % | très grandes taches |
+| Touche le bord de l'image | interdit | morceaux de carrosserie, bord du cadre coupé |
+| Hauteur proche des autres caractères | ±30 % de la hauteur médiane | logos, petits textes isolés de bonne taille |
+
+*Exemple chiffré (Cars0, plaque de 649x200 px) : 35 contours, dont 10 gardés.*
+- Le **« K »** : boîte de 43x85 px. Hauteur 85/200 = **0,42** ✓, largeur/hauteur 43/85 = **0,51** ✓, aire 43×85/(649×200) = **2,8 %** ✓. **Gardé.**
+- Le **cadre** : boîte de 605x180 px. Hauteur 180/200 = **0,90** > 0,80 ✗. **Rejeté.**
+- Un **grain** de 6x6 px : hauteur 6/200 = **0,03** < 0,15 ✗. **Rejeté.**
+- Au total : 24 contours trop petits, 1 trop grand, et **10 caractères gardés**.
+
+*Sur les 479 plaques*, les rejets se répartissent ainsi : 8 912 trop petits, 609 touchant le bord, 316 mauvais ratio, 233 hauteurs incohérentes, 117 trop grands, 14 aire. La règle d'aire ne sert presque jamais : les règles de hauteur et de ratio font déjà le travail.
+
+**Ce qu'on a essayé et abandonné :** découper les taches trop larges (caractères collés) à l'endroit où il y a le moins de pixels blancs en colonne (« projection verticale »). Mesuré sur la référence : **pas de gain** (67 % contre 70 %), car on découpait aussi des taches qui n'étaient pas des caractères. On a gardé le code simple.
+
+### 7. Tri dans l'ordre de lecture
+
+On trie les caractères par **x** croissant, de gauche à droite. Pour les plaques sur **2 lignes**, on regroupe d'abord les caractères par ligne : si le centre vertical d'un caractère est plus bas que celui de la ligne courante de plus de 0,6 × la hauteur d'un caractère, il commence une nouvelle ligne. On lit ensuite la ligne du haut puis celle du bas. Résultat : le bon nombre de lignes pour **40 plaques de référence sur 43**.
+
+### Comment lire les résultats
+
+**Distribution du nombre de caractères** (`outputs/segmentation_count_hist.png`, 479 plaques) :
+- **78 %** des plaques ont entre 4 et 10 caractères, avec les deux pics à 7 (UK) et 10 (Inde) ;
+- **21 %** en ont moins de 4. Ce sont surtout les petites plaques : leur recadrage fait 30 px de haut en médiane (contre 44 px pour les autres), et la moitié font moins de 30 px. Une plaque de 20 px de haut agrandie à 200 px reste floue ;
+- 9 plaques (2 %) n'ont aucun caractère trouvé, et 5 en ont plus de 10 (bruit).
+
+**Sur la référence (43 plaques)** : 33 avec exactement le bon nombre (77 %), 39 à ±1 près (91 %).
+
+**`outputs/segmentation_success.png`** : pour chaque plaque, l'image avec les boîtes, l'image binaire et les caractères extraits dans l'ordre.
+
+> ⚠️ « Bon nombre » ne veut pas dire « chaque caractère parfait ». Sur BYHM136, le compte est juste (7) mais le « M » est coupé en deux morceaux, et un morceau de « H » compense. L'outil d'annotation devra donc **montrer chaque caractère** à côté de son label pour validation.
+
+**`outputs/segmentation_failures.png`** : les 10 échecs de la référence ont trois causes.
+
+| Cause | Plaques | Ce qui se passe |
+|---|---|---|
+| **Bord ou bande de pays pris pour un caractère** | Cars34, Cars197, Cars324, Cars386 | Une fine bande verticale (bord rouge, bande bleue « GB »/« DK ») ressemble à un « I » ou un « 1 ». Il y a **1 caractère en trop**. |
+| **Plaque sur 2 lignes de tailles différentes** | Cars46, Cars63, Cars99 | « MH14 / GN » en petit à côté de « 9239 » en grand : la règle « hauteur proche des autres » rejette l'une des deux tailles. |
+| **Caractères cassés ou collés** (flou, basse résolution) | Cars41, Cars148, Cars249 | Une lettre floue se coupe en deux (le « M » de MH01BB550), ou deux caractères se touchent (« 42 » sur KA42N0852). |
+
+**Pour la suite (annotation semi-automatique)** : on ne donnera un label automatique que si le nombre de caractères trouvés est **égal** à la longueur du texte saisi. D'après la référence, ce sera le cas d'environ 3 plaques lisibles sur 4. Les autres seront corrigées à la main ou ignorées.
+
+---
+
+## ⚠️ Point d'attention : images en double dans le dataset
+
+En cherchant les types de plaques, nous avons remarqué des plaques identiques. Vérification (empreinte md5 de chaque fichier) : **131 images sont des copies exactes** d'autres images. Il y a seulement **environ 297 images vraiment différentes** sur 433.
+
+**Pourquoi c'est un problème.** Le découpage train/val a été fait au hasard, image par image. Des copies se retrouvent donc des deux côtés : **36 images de val sur 87 ont une jumelle dans train**. Pour ces images, le modèle « connaît la réponse », ce qui gonfle les métriques. C'est une **fuite de données** (*data leakage*).
+
+| Évaluation du détecteur | mAP50 | mAP50-95 |
+|---|---|---|
+| Val complet (87 images, chiffre annoncé à l'étape 2a) | 0,913 | 0,506 |
+| Seulement les 51 images val **sans** jumelle dans train (**chiffre honnête**) | **0,863** | **0,434** |
+| Seulement les 36 images val **avec** jumelle | 1,000 | 0,619 |
+
+**Correction à faire** : refaire le découpage train/val **par groupe de doublons** (toutes les copies d'une image du même côté), puis réentraîner YOLO (environ 10 min). Il faudra faire de même pour les caractères à l'étape 3 : deux copies d'une même plaque ne doivent pas se retrouver l'une en entraînement et l'autre en test.

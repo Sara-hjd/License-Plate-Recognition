@@ -24,7 +24,7 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 | Phase | Contenu | Fichiers |
 |---|---|---|
 | **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement). Ouverture puis fermeture morphologique (OpenCV), appliquées surtout à la plaque binarisée en pleine résolution, avant la segmentation | `src/preprocessing.py` |
-| **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation Otsu ou adaptative, `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
+| **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation adaptative (comparée à Otsu), `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
 | **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV`) comparés sur deux types de features : **pixels bruts** (20x20 ou 28x28, normalisés) et **HOG** (skimage) | `src/features.py`, `src/train_classifier.py` |
 | **4. Inférence** | Image → chaîne alphanumérique complète de la plaque | `src/recognize.py` |
 
@@ -36,7 +36,8 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── raw/          images/ + annotations/ Kaggle         (ignoré par git)
 │   ├── yolo/         images/{train,val} labels/{train,val} data.yaml meta.json (ignoré)
 │   ├── plates/       plaques recadrées en pleine résolution (ignoré)
-│   └── chars/        caractères segmentés + labels         (ignoré)
+│   └── chars/        segmented/<plaque>/NN.png + segmentation.json (ignoré)
+├── annotations/      plates_reference_sample.csv : 43 plaques lues à la main (évaluation)
 ├── docs/explications.md  explications détaillées de chaque étape
 ├── models/           yolov8n_plate.pt versionné ; autres poids et .joblib ignorés
 ├── notebooks/        exploration et démonstration
@@ -48,8 +49,8 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── convert_voc_to_yolo.py VOC -> YOLO, split 80/20, data.yaml
 │   ├── check_yolo_labels.py   vérification visuelle et numérique des labels
 │   ├── train_detector.py      YOLOv8n (CPU)
-│   ├── detect_plate.py
-│   ├── segment_chars.py
+│   ├── detect_plate.py        détection + recadrage pleine résolution
+│   ├── segment_chars.py       segmentation des caractères (contours)
 │   ├── features.py            pixels bruts + HOG
 │   ├── train_classifier.py    KNN + SVM, GridSearchCV
 │   └── recognize.py           pipeline complet image -> texte
@@ -126,6 +127,13 @@ python -m src.train_detector --eval-only
 # 5. Détection + recadrage des plaques en pleine résolution (data/plates/<split>/)
 python -m src.detect_plate --split val
 python -m src.detect_plate --image chemin/vers/voiture.png
+
+# 6. Segmentation des caractères (plaque agrandie à 200 px, seuillage adaptatif,
+#    ouverture/fermeture 3x3, contours filtrés) -> data/chars/segmented/
+python -m src.detect_plate --split all     # recadre les plaques des 433 images
+python -m src.segment_chars                # + histogramme et galeries dans outputs/
+python -m src.segment_chars --compare      # comparaison Otsu / adaptatif sur la référence
+python -m src.segment_chars --plate data/plates/all/Cars0_0.png   # figure étape par étape
 ```
 
 ### Choix de conception
@@ -152,6 +160,7 @@ Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.cs
 - [x] Phase 1 : prétraitement (resize 320x320 + ouverture/fermeture)
 - [x] Conversion VOC → YOLO + split 80/20 + `data.yaml` + vérification
 - [x] Phase 2a : entraînement et évaluation YOLOv8n, détection et recadrage des plaques
-- [ ] Phase 2b : segmentation des caractères
+- [x] Phase 2b : segmentation des caractères (77 % des plaques de référence avec le bon nombre de caractères)
+- [ ] Corriger le split train/val (131 images en double, voir docs/explications.md) et réentraîner YOLO
 - [ ] Phase 3 : labels des caractères, features (pixels bruts / HOG), K-NN / SVM
 - [ ] Phase 4 : pipeline de reconnaissance de bout en bout
