@@ -177,23 +177,39 @@ def find_char_boxes(binary: np.ndarray, f: CharFilterParams = CharFilterParams()
     return cands, rejected, len(outer)
 
 
+LINE_OVERLAP = 0.5  # chevauchement vertical minimal (fraction de la plus petite hauteur) pour « même ligne »
+
+
 def sort_reading_order(boxes: list) -> tuple[list, int]:
-    """Trie par lignes (de haut en bas) puis de gauche à droite. Retourne (boîtes, nb de lignes)."""
+    """Trie par lignes (de haut en bas) puis de gauche à droite. Retourne (boîtes, nb de lignes).
+
+    Deux caractères sont sur la même ligne s'ils se chevauchent verticalement d'au moins
+    LINE_OVERLAP x la plus petite hauteur. Les lignes se construisent de proche en proche
+    (union-find) : sur une plaque inclinée, chaque caractère chevauche son voisin même si le
+    premier et le dernier ne se chevauchent plus, donc la ligne suit la pente.
+    """
     if not boxes:
         return [], 0
-    med_h = float(np.median([b[3] for b in boxes]))
-    by_y = sorted(boxes, key=lambda b: b[1] + b[3] / 2)
-    lines, current = [], [by_y[0]]
-    for b in by_y[1:]:
-        prev_yc = np.mean([c[1] + c[3] / 2 for c in current])
-        if (b[1] + b[3] / 2) - prev_yc > 0.6 * med_h:  # saut vertical net -> nouvelle ligne
-            lines.append(current)
-            current = [b]
-        else:
-            current.append(b)
-    lines.append(current)
-    ordered = [b for line in lines for b in sorted(line, key=lambda b: b[0])]
-    return ordered, len(lines)
+    parent = list(range(len(boxes)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, (_, yi, _, hi) in enumerate(boxes):
+        for j in range(i + 1, len(boxes)):
+            _, yj, _, hj = boxes[j]
+            overlap = min(yi + hi, yj + hj) - max(yi, yj)
+            if overlap >= LINE_OVERLAP * min(hi, hj):
+                parent[find(i)] = find(j)
+    lines: dict[int, list] = {}
+    for i, b in enumerate(boxes):
+        lines.setdefault(find(i), []).append(b)
+    rows = sorted(lines.values(), key=lambda ln: np.mean([b[1] + b[3] / 2 for b in ln]))
+    ordered = [b for line in rows for b in sorted(line, key=lambda b: b[0])]
+    return ordered, len(rows)
 
 
 def extract_chars(binary: np.ndarray, boxes: list, pad: int = 2) -> list[np.ndarray]:

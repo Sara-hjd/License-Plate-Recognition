@@ -37,7 +37,8 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── yolo/         images/{train,val} labels/{train,val} data.yaml meta.json (ignoré)
 │   ├── plates/       plaques recadrées en pleine résolution (ignoré)
 │   └── chars/        segmented/<plaque>/NN.png + segmentation.json (ignoré)
-├── annotations/      plates_reference_sample.csv : 43 plaques lues à la main (évaluation)
+├── annotations/      versionné : image_groups.csv (copies), plates_reference_sample.csv (43 plaques lues),
+│                     plates_sara.csv / plates_marwa.csv (annotations), plates_annotations.csv (fusion)
 ├── docs/explications.md  explications détaillées de chaque étape
 ├── models/           yolov8n_plate.pt versionné ; autres poids et .joblib ignorés
 ├── notebooks/        exploration et démonstration
@@ -46,11 +47,14 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── paths.py               chemins centraux
 │   ├── download_dataset.py    téléchargement et organisation de data/raw
 │   ├── preprocessing.py       resize 320x320 + ouverture/fermeture
-│   ├── convert_voc_to_yolo.py VOC -> YOLO, split 80/20, data.yaml
+│   ├── duplicates.py          détection des images en double (groupes)
+│   ├── convert_voc_to_yolo.py VOC -> YOLO, split 80/20 par groupe, data.yaml
 │   ├── check_yolo_labels.py   vérification visuelle et numérique des labels
 │   ├── train_detector.py      YOLOv8n (CPU)
 │   ├── detect_plate.py        détection + recadrage pleine résolution
 │   ├── segment_chars.py       segmentation des caractères (contours)
+│   ├── annotate.py            outil d'annotation semi-automatique (Streamlit)
+│   ├── merge_annotations.py   fusion des annotations de Sara et Marwa
 │   ├── features.py            pixels bruts + HOG
 │   ├── train_classifier.py    KNN + SVM, GridSearchCV
 │   └── recognize.py           pipeline complet image -> texte
@@ -107,7 +111,7 @@ Le script range les fichiers dans `data/raw/images/` et `data/raw/annotations/`,
 # 1. Données
 python -m src.download_dataset
 
-# 2. Prétraitement + conversion VOC -> YOLO (320x320, letterbox, split 80/20, seed 42)
+# 2. Prétraitement + conversion VOC -> YOLO (320x320, letterbox, split 80/20 par groupe de copies, seed 42)
 python -m src.convert_voc_to_yolo
 #    options : --resize-mode stretch | --morph-kernel 3 (noyau impair ; 1 = désactivé, défaut) | --val-ratio 0.2 | --seed 42
 
@@ -136,6 +140,26 @@ python -m src.segment_chars --compare      # comparaison Otsu / adaptatif sur la
 python -m src.segment_chars --plate data/plates/all/Cars0_0.png   # figure étape par étape
 ```
 
+## Annotation des caractères (semi-automatique)
+
+Prérequis : étapes 1 à 6 ci-dessus (`data/plates/all/` doit exister).
+
+```bash
+python -m src.annotate --annotateur sara     # ou : --annotateur marwa
+```
+
+Le navigateur s'ouvre sur http://localhost:8501 (même commande sur Mac et Windows ; `Ctrl+C` dans le terminal pour arrêter).
+Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres correspond aux caractères découpés, vérifiez chaque paire (caractère, lettre) puis cliquez sur **Valider**.
+
+- Chacune a sa moitié des plaques et son fichier `annotations/plates_<annotateur>.csv`, sauvegardé après chaque plaque. L'outil reprend là où on s'est arrêtée.
+- Une seule copie par groupe d'images identiques est proposée : le texte est recopié sur les autres copies à la fusion.
+- Les 43 plaques de la référence sont pré-remplies avec le statut « à vérifier ».
+- Pour partager le travail, commitez votre fichier `annotations/plates_<annotateur>.csv`, puis fusionnez les deux :
+
+```bash
+python -m src.merge_annotations             # -> annotations/plates_annotations.csv
+```
+
 ### Choix de conception
 
 - **Pas de morphologie sur les images 320x320 de YOLO** : à cette taille, une plaque fait ~20 px de haut. Une ouverture/fermeture 3x3 efface les traits des caractères (netteté de la zone plaque divisée par 3). La morphologie est donc appliquée à la plaque binarisée en pleine résolution, avant la segmentation. Les noyaux pairs sont interdits car ils décalent l'image.
@@ -148,7 +172,7 @@ python -m src.segment_chars --plate data/plates/all/Cars0_0.png   # figure étap
 
 Le dataset Kaggle annote **uniquement la position des plaques, pas leur texte ni leurs caractères**. Pour entraîner K-NN et SVM, il faut donc construire `data/chars/`. Deux pistes :
 
-1. **Annotation semi-automatique (recommandée)** : saisir le texte de chaque plaque une fois (par ex. `data/chars/plates.csv` : `image,texte`). Quand la segmentation trouve exactement `len(texte)` caractères, chaque caractère reçoit automatiquement son label, dans l'ordre de gauche à droite. Les plaques mal segmentées sont écartées ou corrigées à la main.
+1. **Annotation semi-automatique (retenue)** : on saisit le texte de chaque plaque une fois avec `src.annotate` (voir plus haut). Quand la segmentation trouve exactement `len(texte)` caractères, chaque caractère reçoit automatiquement son label, dans l'ordre de lecture, et les paires refusées sont écartées. Les plaques dont le nombre de caractères ne correspond pas gardent leur texte (utile pour l'évaluation finale) mais ne fournissent pas de caractères.
 2. **Données complémentaires** : caractères synthétiques (rendus avec des polices de plaques et augmentés) ou un dataset de caractères existant, pour compléter les classes rares.
 
 Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.csv`.
@@ -160,7 +184,9 @@ Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.cs
 - [x] Phase 1 : prétraitement (resize 320x320 + ouverture/fermeture)
 - [x] Conversion VOC → YOLO + split 80/20 + `data.yaml` + vérification
 - [x] Phase 2a : entraînement et évaluation YOLOv8n, détection et recadrage des plaques
-- [x] Phase 2b : segmentation des caractères (77 % des plaques de référence avec le bon nombre de caractères)
-- [ ] Corriger le split train/val (131 images en double, voir docs/explications.md) et réentraîner YOLO
+- [x] Phase 2b : segmentation des caractères (72 % des plaques de référence avec le bon nombre de caractères, 86 % à ±1)
+- [x] Split train/val par groupe de copies (136 images en double) et réentraînement de YOLO (mAP50 = 0,91 sur 60 photos uniques)
+- [x] Outil d'annotation semi-automatique + fusion
+- [ ] Annotation des plaques (Sara + Marwa)
 - [ ] Phase 3 : labels des caractères, features (pixels bruts / HOG), K-NN / SVM
 - [ ] Phase 4 : pipeline de reconnaissance de bout en bout

@@ -13,3 +13,5 @@ matplotlib>=3.8
 kaggle>=1.6
 # Barres de progression
 tqdm>=4.66
+# Outil d'annotation (interface web locale)
+streamlit>=1.50

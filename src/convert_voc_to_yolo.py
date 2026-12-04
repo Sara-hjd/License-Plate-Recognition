@@ -9,7 +9,8 @@ Pour chaque image de data/raw :
     4. écriture d'un .txt YOLO : une ligne `class x_center y_center width height`,
        coordonnées normalisées dans [0, 1] par rapport à l'image 320x320.
 
-Découpage train/val 80/20, reproductible grâce à une graine fixe (`--seed`).
+Découpage train/val 80/20 PAR GROUPE de copies (src.duplicates), reproductible (`--seed`) :
+toutes les copies d'une même image sont du même côté. Groupes : annotations/image_groups.csv.
 
 Sortie :
     data/yolo/
@@ -38,6 +39,7 @@ import cv2
 import numpy as np
 from tqdm import tqdm
 
+from src.duplicates import find_duplicate_groups, save_groups, summarize
 from src.paths import IMG_SIZE, RAW_ANNOTATIONS_DIR, RAW_IMAGES_DIR, YOLO_DIR
 from src.preprocessing import YOLO_MORPH_KERNEL, load_image, preprocess_image, transform_boxes
 
@@ -130,12 +132,31 @@ def clean_boxes(boxes: np.ndarray, w: int, h: int, min_size: float = 1.0) -> tup
 # --------------------------------------------------------------------------- #
 # Split + conversion du dataset
 # --------------------------------------------------------------------------- #
-def split_stems(stems: list[str], val_ratio: float, seed: int) -> dict[str, list[str]]:
-    """Découpage train/val reproductible : tri, puis mélange avec une graine fixe."""
-    stems = sorted(stems)
-    random.Random(seed).shuffle(stems)
-    n_val = round(len(stems) * val_ratio)
-    return {"train": sorted(stems[n_val:]), "val": sorted(stems[:n_val])}
+def split_by_groups(groups: dict[str, str], val_ratio: float, seed: int) -> dict[str, list[str]]:
+    """Découpage train/val PAR GROUPE de copies, reproductible (graine fixe).
+
+    Toutes les copies d'une même image vont du même côté : sinon le modèle serait évalué
+    sur des images qu'il a déjà vues (fuite de données). On mélange les groupes, puis on
+    remplit val groupe par groupe jusqu'à atteindre `val_ratio` des images.
+    """
+    members: dict[str, list[str]] = {}
+    for stem, rep in groups.items():
+        members.setdefault(rep, []).append(stem)
+    reps = sorted(members, key=_num)
+    random.Random(seed).shuffle(reps)
+    target = round(len(groups) * val_ratio)
+    val: list[str] = []
+    for rep in reps:
+        if len(val) >= target:
+            break
+        val.extend(members[rep])
+    val_set = set(val)
+    return {"train": sorted((s for s in groups if s not in val_set), key=_num), "val": sorted(val, key=_num)}
+
+
+def _num(stem: str) -> int:
+    digits = "".join(ch for ch in stem if ch.isdigit())
+    return int(digits) if digits else 0
 
 
 def _find_image(stem: str, images_dir: Path) -> Path | None:
@@ -188,7 +209,11 @@ def convert_dataset(
             continue
         pairs[xp.stem] = (ip, xp)
 
-    splits = split_stems(list(pairs), val_ratio, seed)
+    groups = find_duplicate_groups([pairs[s][0] for s in pairs])
+    splits = split_by_groups(groups, val_ratio, seed)
+    split_of = {s: k for k, v in splits.items() for s in v}
+    save_groups(groups, split_of)
+    print(f"[info] doublons : {summarize(groups)}")
 
     # Seuls les sous-dossiers générés par ce script sont vidés, pour éviter qu'un
     # ancien split laisse des fichiers dans le mauvais dossier (fuite train -> val).
@@ -243,11 +268,13 @@ def convert_dataset(
             stats["images"] += 1
             stats["boxes"] += len(label_lines)
             stats["empty"] += int(not label_lines)
-            meta[stem] = {"split": split, "source_image": img_path.name, "resize": rmeta.to_dict()}
+            meta[stem] = {"split": split, "group": groups[stem], "source_image": img_path.name,
+                          "resize": rmeta.to_dict()}
 
     yaml_path = write_data_yaml(out_dir, [n for n, _ in sorted(CLASSES.items(), key=lambda kv: kv[1])])
     summary = {
-        "config": {
+        "duplicates": summarize(groups),
+        "config": {"split_by": "duplicate_groups",
             "size": size, "resize_mode": resize_mode, "morph_kernel": morph_kernel,
             "val_ratio": val_ratio, "seed": seed, "classes": CLASSES,
         },

@@ -4,6 +4,7 @@
      - à gauche, l'image originale avec la boîte du XML Pascal VOC (vert) ;
      - à droite, l'image prétraitée 320x320 avec la boîte relue depuis le .txt YOLO (rouge).
    La figure est enregistrée dans outputs/.
+3. Contrôle de fuite : aucun groupe de copies (src.duplicates) ne doit être à la fois en train et en val.
 2. Contrôle numérique sur tout le dataset : chaque label YOLO est ramené dans le repère
    de l'image originale (inverse du letterbox), puis comparé à la boîte du XML.
    L'écart maximal doit rester de l'ordre du pixel (arrondi du redimensionnement).
@@ -62,6 +63,14 @@ def numeric_check(meta: dict, yolo_dir: Path) -> dict:
     }
 
 
+def leakage_check(meta: dict) -> list[str]:
+    """Groupes de copies présents à la fois dans train et dans val (doit être vide)."""
+    splits_of: dict[str, set] = {}
+    for info in meta["images"].values():
+        splits_of.setdefault(info.get("group"), set()).add(info["split"])
+    return sorted(g for g, sp in splits_of.items() if g is not None and len(sp) > 1)
+
+
 def visual_check(meta: dict, yolo_dir: Path, n: int, seed: int, out_path: Path) -> Path:
     stems = sorted(meta["images"])
     # Une image de chaque split en priorité, puis complétée au hasard (graine fixe).
@@ -117,9 +126,11 @@ def main(argv: list[str] | None = None) -> int:
         f"{report['max_abs_error_px']:.3f} px (moyenne des max : {report['mean_max_error_px']:.3f} px), "
         f"nombre de boîtes différent : {len(report['box_count_mismatch'])}"
     )
+    leaks = leakage_check(meta)
+    print(f"[fuite] groupes de copies à cheval sur train et val : {len(leaks)} {leaks[:5]}")
     out = visual_check(meta, a.yolo_dir, a.n, a.seed, a.out)
     print(f"[vis] figure enregistrée : {out}")
-    ok = report["max_abs_error_px"] < 1.0 and not report["box_count_mismatch"]
+    ok = report["max_abs_error_px"] < 1.0 and not report["box_count_mismatch"] and not leaks
     print("[OK] conversion cohérente" if ok else "[ÉCHEC] incohérence détectée")
     return 0 if ok else 1
 
