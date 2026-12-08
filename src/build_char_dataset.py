@@ -6,6 +6,9 @@
            (src.merge_annotations), puis plaques au statut « valide » avec
            segmentation_ok = 1 (autant de lettres que de caractères découpés, aucune case
            décochée). Les copies (colonne copie_de) sont ignorées : ce sont les mêmes pixels.
+         - source « provisional » : annotations PROVISOIRES (src.provisional_annotations,
+           annotations/plates_provisional.csv), mêmes filtres. Tous les résultats qui en
+           découlent sont marqués « PROVISOIRE ».
          - source « reference » : les 43 plaques de annotations/plates_reference_sample.csv,
            gardées si leur nombre de lettres est égal au nombre de caractères découpés.
            Sert seulement à tester que le code s'exécute.
@@ -26,6 +29,7 @@ Sorties :
 
 Usage :
     python -m src.build_char_dataset                     # vraies annotations
+    python -m src.build_char_dataset --source provisional  # annotations provisoires (non relues)
     python -m src.build_char_dataset --source reference  # test sur les 43 plaques de référence
 """
 
@@ -51,18 +55,38 @@ from src.segment_chars import REFERENCE_CSV, segment_plate
 CLASSES = list(string.digits + string.ascii_uppercase)  # les 36 classes : 0-9 puis A-Z
 RARE_THRESHOLD = 10  # en dessous de 10 exemples d'entraînement, une classe est « rare »
 SPLIT_NAMES = {"train": "train", "val": "test"}
+SOURCES = ("annotations", "provisional", "reference")
+# Mention ajoutée à toutes les sorties (figures, tableaux) quand les étiquettes ne sont pas relues.
+SOURCE_TAGS = {"annotations": "",
+               "provisional": "PROVISOIRE — annotations non relues",
+               "reference": "TEST DU CODE — 43 plaques de référence, scores non significatifs"}
 
 
-def usable_plates(source: str) -> list[dict]:
-    """Liste de {crop, texte, n_segmentes} des plaques dont on peut étiqueter les caractères."""
+def source_tag(source: str) -> str:
+    return SOURCE_TAGS.get(source, "")
+
+
+def plate_truth_csv(source: str) -> Path:
+    """Fichier « une ligne par plaque » (texte, statut, copies) de la source, (re)généré si besoin."""
     if source == "annotations":
         from src.annotate import ANNOTATEURS, csv_path
         from src.merge_annotations import MERGED_CSV, merge
         if not any(csv_path(a).exists() for a in ANNOTATEURS):
             raise SystemExit("Aucun fichier annotations/plates_<annotateur>.csv : annotez d'abord les plaques "
-                             "(python -m src.annotate --annotateur sara|marwa), ou testez avec --source reference.")
+                             "(python -m src.annotate --annotateur sara|marwa), ou utilisez --source provisional.")
         merge()
-        with open(MERGED_CSV, newline="", encoding="utf-8") as f:
+        return MERGED_CSV
+    if source == "provisional":
+        from src.provisional_annotations import PROVISIONAL_CSV, build as build_provisional
+        build_provisional()
+        return PROVISIONAL_CSV
+    raise ValueError(f"pas de fichier de plaques pour la source {source!r}")
+
+
+def usable_plates(source: str) -> list[dict]:
+    """Liste de {crop, texte, n_segmentes} des plaques dont on peut étiqueter les caractères."""
+    if source in ("annotations", "provisional"):
+        with open(plate_truth_csv(source), newline="", encoding="utf-8") as f:
             return [{"crop": r["crop"], "texte": r["texte"], "n_segmentes": int(r["n_segmentes"])}
                     for r in csv.DictReader(f)
                     if r["statut"] == "valide" and r["segmentation_ok"] == "1" and not r["copie_de"]]
@@ -110,7 +134,7 @@ def build(source: str = "annotations", size: int = CHAR_SIZE) -> dict:
               for c in CLASSES}
     rare = [c for c in CLASSES if counts[c]["train"] < RARE_THRESHOLD]
     summary = {
-        "source": source, "size": size, "plaques_utilisables": len(plates),
+        "source": source, "avertissement": source_tag(source), "size": size, "plaques_utilisables": len(plates),
         "plaques_gardees": len(set(crops)), "plaques_ecartees": skipped,
         "caracteres": int(len(y)), "train": int((split == "train").sum()), "test": int((split == "test").sum()),
         "photos_train": int(len(set(grp[split == "train"]))), "photos_test": int(len(set(grp[split == "test"]))),
@@ -127,7 +151,7 @@ def build(source: str = "annotations", size: int = CHAR_SIZE) -> dict:
 
 
 def report(s: dict, out_npz: Path) -> None:
-    print(f"[ok] {out_npz}")
+    print(f"[ok] {out_npz}" + (f"   *** {s['avertissement']} ***" if s["avertissement"] else ""))
     print(f"  plaques : {s['plaques_gardees']} gardées sur {s['plaques_utilisables']} utilisables "
           f"({len(s['plaques_ecartees'])} écartées)")
     print(f"  caractères : {s['caracteres']} (train {s['train']} / test {s['test']}) ; "
@@ -160,7 +184,9 @@ def plot_classes(counts: dict, out: Path, source: str) -> None:
             va="bottom", ha="right", fontsize=9, color="#666666")
     ax.set_xticks(x, CLASSES)
     ax.set_ylabel("nombre de caractères")
-    ax.set_title(f"Répartition des 36 classes (source : {source})", loc="left")
+    tag = source_tag(source)
+    ax.set_title(f"Répartition des 36 classes (source : {source})" + (f"\n{tag}" if tag else ""), loc="left",
+                 color="#191919")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.grid(axis="y", color="#e5e5e5", lw=0.8)
@@ -189,7 +215,7 @@ def plot_samples(X: np.ndarray, y: np.ndarray, out: Path, per_class: int = 12) -
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--source", choices=["annotations", "reference"], default="annotations")
+    p.add_argument("--source", choices=list(SOURCES), default="annotations")
     p.add_argument("--size", type=int, default=CHAR_SIZE, help="Côté du carré (20 par défaut, 28 pour comparer).")
     a = p.parse_args(argv)
     build(a.source, a.size)
