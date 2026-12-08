@@ -21,6 +21,7 @@ validation croisée) ne contient que de vrais caractères.
 from __future__ import annotations
 
 import string
+from contextlib import contextmanager
 from pathlib import Path
 
 import cv2
@@ -49,6 +50,22 @@ FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf",
 ]
 HERSHEY = [cv2.FONT_HERSHEY_SIMPLEX, cv2.FONT_HERSHEY_DUPLEX]
+
+
+@contextmanager
+def single_thread_opencv():
+    """OpenCV sur un seul thread le temps du bloc, puis réglage précédent rétabli.
+
+    Les fonctions d'OpenCV (rotation, redimensionnement) ne donnent pas exactement les mêmes pixels
+    selon le nombre de threads, et ultralytics passe OpenCV à 1 thread quand on l'importe : sans ce
+    réglage, les images augmentées dépendaient de l'ordre d'exécution des scripts.
+    """
+    n = cv2.getNumThreads()
+    cv2.setNumThreads(1)
+    try:
+        yield
+    finally:
+        cv2.setNumThreads(n)
 
 
 def available_fonts() -> list[str]:
@@ -81,11 +98,12 @@ def augment_to_target(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rng: np.
     original, pour rester du même côté que lui en validation croisée.
     """
     out_x, out_y, out_g = [], [], []
-    for c in sorted(set(y)):
-        idx = np.flatnonzero(y == c)
-        for j in range(max(0, target - len(idx))):
-            i = idx[j % len(idx)]
-            out_x.append(augment_char(X[i], rng)); out_y.append(c); out_g.append(groups[i])
+    with single_thread_opencv():
+        for c in sorted(set(y)):
+            idx = np.flatnonzero(y == c)
+            for j in range(max(0, target - len(idx))):
+                i = idx[j % len(idx)]
+                out_x.append(augment_char(X[i], rng)); out_y.append(c); out_g.append(groups[i])
     size = X.shape[1]
     return (np.stack(out_x) if out_x else np.zeros((0, size, size), np.uint8),
             np.array(out_y, dtype=y.dtype), np.array(out_g, dtype=groups.dtype))
@@ -115,12 +133,13 @@ def synth_chars(rng: np.random.Generator, per_class: int = SYNTH_PER_CLASS, size
     # Les polices d'OpenCV ne servent qu'en dernier recours (la « Duplex » barre le zéro : Ø).
     renderers = [("ttf", f) for f in fonts] or [("hershey", h) for h in HERSHEY]
     X, y = [], []
-    for c in classes:
-        for j in range(per_class):
-            kind, f = renderers[j % len(renderers)]
-            img = _render_ttf(c, f) if kind == "ttf" else _render_hershey(c, f, int(rng.integers(6, 11)))
-            _, mask = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
-            X.append(augment_char(normalize_char(mask, size), rng)); y.append(c)
+    with single_thread_opencv():
+        for c in classes:
+            for j in range(per_class):
+                kind, f = renderers[j % len(renderers)]
+                img = _render_ttf(c, f) if kind == "ttf" else _render_hershey(c, f, int(rng.integers(6, 11)))
+                _, mask = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+                X.append(augment_char(normalize_char(mask, size), rng)); y.append(c)
     used = [Path(f).stem for f in fonts] or ["OpenCV Hershey Simplex", "OpenCV Hershey Duplex"]
     return np.stack(X), np.array(y), used
 

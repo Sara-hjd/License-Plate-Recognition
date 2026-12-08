@@ -54,14 +54,15 @@ import numpy as np  # noqa: E402
 
 from src.duplicates import GROUPS_CSV, load_groups  # noqa: E402
 from src.paths import DATA_DIR  # noqa: E402
-from src.segment_chars import REFERENCE_CSV, segment_plate  # noqa: E402
+from src.segment_chars import REFERENCE_CSV, SEGMENTATION_VERSION, options_for, segment_plate  # noqa: E402
 
 ANNOT_DIR = ROOT / "annotations"
 PROPOSALS_CSV = ANNOT_DIR / "plates_proposals.csv"
 PLATES_DIR = DATA_DIR / "plates" / "all"
 ANNOTATEURS = ("sara", "marwa")
 FIELDS = ["crop", "image", "groupe", "annotateur", "statut", "texte", "n_segmentes",
-          "segmentation_ok", "caracteres_refuses", "modifie_le", "source", "proposition", "doute", "note"]
+          "segmentation_ok", "caracteres_refuses", "modifie_le", "source", "proposition", "doute", "note",
+          "segmentation"]  # version de la segmentation affichée (vide = version 1, voir src/segment_chars.py)
 STATUTS = {
     "valide": "✅ validée",
     "a_verifier": "🔎 à vérifier",
@@ -142,7 +143,7 @@ def save_annotations(path: Path, rows: dict[str, dict]) -> None:
 
 def make_row(crop: str, groups: dict, annotateur: str, statut: str, texte: str = "",
              n_seg: int | str = "", refused: list[int] | None = None, source: str = "",
-             proposition: str = "", doute: str = "", note: str = "") -> dict:
+             proposition: str = "", doute: str = "", note: str = "", seg_version: str = SEGMENTATION_VERSION) -> dict:
     img = crop_image(crop)
     seg_ok = (statut in ("valide", "a_verifier") and texte != "" and n_seg != "" and len(texte) == int(n_seg)
               and not refused)  # un seul caractère mal découpé -> toute la plaque est exclue de l'apprentissage
@@ -152,6 +153,7 @@ def make_row(crop: str, groups: dict, annotateur: str, statut: str, texte: str =
         "caracteres_refuses": ";".join(map(str, refused or [])),
         "modifie_le": dt.datetime.now().isoformat(timespec="seconds"),
         "source": source, "proposition": proposition, "doute": doute, "note": note,
+        "segmentation": seg_version,
     }
 
 
@@ -237,9 +239,9 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
     def _crops(a: str):
         return crops_for(a, _groups())
 
-    @st.cache_data(max_entries=64)
-    def _seg(crop: str):
-        seg = segment_plate(cv2.imread(str(PLATES_DIR / crop)))
+    @st.cache_data(max_entries=256)
+    def _seg(crop: str, version: str = SEGMENTATION_VERSION):
+        seg = segment_plate(cv2.imread(str(PLATES_DIR / crop)), opts=options_for(version))
         return {"plate": seg.resized, "numbered": _draw_numbered(seg), "binary": seg.binary,
                 "chars": [_char_tile(c) for c in seg.chars], "n": len(seg.boxes)}
 
@@ -250,6 +252,13 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
 
     groups, crops, path = _groups(), _crops(annotateur), csv_path(annotateur, out_dir)
     rows = load_annotations(path)
+
+    def _to_review(c: str) -> bool:
+        """Validée avec une ancienne segmentation au mauvais nombre de caractères, que la version
+        actuelle découpe au bon nombre : à revalider pour qu'elle serve à l'apprentissage."""
+        r = rows.get(c)
+        return (bool(r) and r["statut"] == "valide" and (r.get("segmentation") or "1") != SEGMENTATION_VERSION
+                and str(r["segmentation_ok"]) != "1" and len(r["texte"]) == _seg(c, SEGMENTATION_VERSION)["n"])
     if "prefilled" not in st.session_state:
         added = prefill_reference(annotateur, crops, groups, rows)
         added += prefill_proposals(annotateur, crops, groups, rows)
@@ -273,13 +282,17 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
         counts = {s: sum(1 for c in crops if rows.get(c, {}).get("statut") == s) for s in STATUTS}
         counts["non traitée"] = sum(1 for c in crops if c not in rows)
         st.caption(" · ".join(f"{STATUTS.get(k, k)} : {v}" for k, v in counts.items() if v))
-        filtre = st.radio("Parcourir", ["À faire", "À vérifier", "Hésitations", "Passées", "Toutes"], key="filtre",
+        filtre = st.radio("Parcourir", ["À faire", "À vérifier", "Hésitations", "Segmentation améliorée", "Passées",
+                                        "Toutes"], key="filtre",
                           help="« À faire » = non traitées + à vérifier. « Hésitations » = propositions à vérifier "
-                               "avec un doute O/0, I/1, B/8 ou S/5 : à regarder en priorité.")
+                               "avec un doute O/0, I/1, B/8 ou S/5 : à regarder en priorité. « Segmentation "
+                               "améliorée » = plaques validées avec un mauvais découpage que la nouvelle version "
+                               "découpe au bon nombre de caractères : à revalider.")
         keep = {
             "À faire": lambda c: c not in rows or rows[c]["statut"] == "a_verifier",
             "À vérifier": lambda c: rows.get(c, {}).get("statut") == "a_verifier",
             "Hésitations": lambda c: rows.get(c, {}).get("statut") == "a_verifier" and bool(rows[c].get("doute")),
+            "Segmentation améliorée": lambda c: _to_review(c),
             "Passées": lambda c: rows.get(c, {}).get("statut") == "passe",
             "Toutes": lambda c: True,
         }[filtre]
@@ -296,7 +309,12 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
     idx = st.session_state.idx
     crop = crops[idx]
     row = rows.get(crop)
-    data = _seg(crop)
+    review = _to_review(crop)
+    # Une plaque déjà traitée est montrée avec la segmentation de sa validation (cohérence avec les
+    # cases cochées) ; les autres, et celles à revalider, avec la version actuelle.
+    seg_version = (row.get("segmentation") or "1") if row and row["statut"] in DONE and not review \
+        else SEGMENTATION_VERSION
+    data = _seg(crop, seg_version)
     n = data["n"]
 
     def _goto_next():
@@ -307,7 +325,8 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
         return normalize_text(st.session_state.get(f"txt_{crop}", ""))
 
     def _save(statut: str, keep_text: bool = True):
-        rows[crop] = make_row(crop, groups, annotateur, statut, _current_text() if keep_text else "", n)
+        rows[crop] = make_row(crop, groups, annotateur, statut, _current_text() if keep_text else "", n,
+                              seg_version=seg_version)
         save_annotations(path, rows)
         _goto_next()
 
@@ -318,7 +337,7 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
             st.session_state.msg = "Texte modifié : vérifiez les paires ci-dessous puis cliquez à nouveau sur Valider."
             return
         refused = [i for i in range(n) if len(texte) == n and not st.session_state.get(f"ok_{crop}_{texte}_{i}", True)]
-        rows[crop] = make_row(crop, groups, annotateur, "valide", texte, n, refused)
+        rows[crop] = make_row(crop, groups, annotateur, "valide", texte, n, refused, seg_version=seg_version)
         save_annotations(path, rows)
         _goto_next()
 
@@ -330,6 +349,12 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
     if copies:
         st.caption(f"Copies identiques (recevront le même texte à la fusion) : {', '.join(copies)}")
 
+    if review:
+        st.info(f"🔧 La segmentation a été améliorée (version {SEGMENTATION_VERSION}) : cette plaque est maintenant "
+                f"découpée en {n} caractères, comme son texte. Vérifiez chaque caractère ci-dessous puis revalidez "
+                "pour qu'elle serve à l'apprentissage.")
+    elif seg_version != SEGMENTATION_VERSION:
+        st.caption(f"Segmentation affichée : version {seg_version}, celle utilisée lors de la validation.")
     c1, c2 = st.columns([3, 2])
     c1.image(data["numbered"], channels="BGR", caption=f"Segmentation : {n} caractère(s) trouvé(s), numérotés de gauche à droite",
              width="stretch")

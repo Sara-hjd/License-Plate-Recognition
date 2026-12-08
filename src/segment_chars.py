@@ -12,12 +12,20 @@
        si elle est entourée par le cadre de la plaque) ;
     6. filtrage géométrique : hauteur par rapport à la plaque, ratio largeur/hauteur, aire,
        contact avec le bord, puis cohérence des hauteurs entre caractères ;
-    7. la polarité retenue est celle qui donne le plus de caractères plausibles ;
-    8. tri dans l'ordre de lecture : par ligne (plaques sur 2 lignes), puis de gauche à droite.
+    7. (version 2) séparation des caractères collés : une tache de la bonne hauteur mais au moins
+       1,6 fois trop large est coupée dans les « creux » de sa projection verticale ;
+    8. (version 2) les premiers / derniers « caractères » qui sont en fait une bande bleue, un
+       drapeau ou un bord de cadre (couleur, isolement, alignement, épaisseur) sont retirés ;
+    9. la polarité retenue est celle qui donne le plus de caractères plausibles ;
+   10. tri dans l'ordre de lecture : par ligne (plaques sur 2 lignes), puis de gauche à droite.
+
+Versions : SEGMENTATION_VERSION est enregistrée avec chaque annotation ; une plaque annotée en
+version 1 est toujours redécoupée en version 1 (options_for), pour que ses lettres ne se décalent pas.
 
 Usage :
     python -m src.segment_chars --plate data/plates/all/Cars0_0.png     # figure étape par étape
     python -m src.segment_chars --compare                               # compare les binarisations
+    python -m src.segment_chars --ablation                              # mesure les améliorations (v2)
     python -m src.segment_chars                                         # segmente data/plates/all/
 """
 
@@ -138,12 +146,20 @@ def find_char_boxes(binary: np.ndarray, f: CharFilterParams = CharFilterParams()
 
     Retourne (boîtes, compteur des rejets par règle, nombre de contours examinés).
     """
+    cands, rejected, n, _ = find_candidates(binary, f)
+    return cands, rejected, n
+
+
+def find_candidates(binary: np.ndarray, f: CharFilterParams = CharFilterParams(),
+                    per_line: bool = False) -> tuple[list, Counter, int, list]:
+    """Comme find_char_boxes, mais renvoie aussi les taches trop larges (candidates à une coupe)
+    et, si per_line, vérifie la cohérence des hauteurs ligne par ligne."""
     H, W = binary.shape
     contours, hierarchy = cv2.findContours(binary, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
     rejected: Counter = Counter()
-    cands = []
+    cands, wide = [], []
     if hierarchy is None:
-        return [], rejected, 0
+        return [], rejected, 0, []
     outer = [c for c, h in zip(contours, hierarchy[0]) if h[3] == -1]  # niveau 1 = contour extérieur d'une tache
     for c in outer:
         x, y, w, h = cv2.boundingRect(c)
@@ -158,6 +174,8 @@ def find_char_boxes(binary: np.ndarray, f: CharFilterParams = CharFilterParams()
             continue
         if not (f.min_aspect <= w / h <= f.max_aspect):
             rejected["ratio largeur/hauteur"] += 1
+            if w / h > f.max_aspect:
+                wide.append((x, y, w, h))
             continue
         area = w * h
         if not (f.min_area_ratio * H * W <= area <= f.max_area_ratio * H * W):
@@ -168,13 +186,17 @@ def find_char_boxes(binary: np.ndarray, f: CharFilterParams = CharFilterParams()
             continue
         cands.append((x, y, w, h))
 
-    if len(cands) >= 3:  # cohérence : les caractères d'une plaque ont des hauteurs proches
+    if per_line:
+        kept = line_height_filter(cands, f)
+        rejected["hauteur incohérente"] += len(cands) - len(kept)
+        cands = kept
+    elif len(cands) >= 3:  # cohérence : les caractères d'une plaque ont des hauteurs proches
         med = float(np.median([b[3] for b in cands]))
         kept = [b for b in cands if abs(b[3] - med) <= f.height_tolerance * med]
         rejected["hauteur incohérente"] += len(cands) - len(kept)
         cands = kept
 
-    return cands, rejected, len(outer)
+    return cands, rejected, len(outer), wide
 
 
 LINE_OVERLAP = 0.5  # chevauchement vertical minimal (fraction de la plus petite hauteur) pour « même ligne »
@@ -190,6 +212,13 @@ def sort_reading_order(boxes: list) -> tuple[list, int]:
     """
     if not boxes:
         return [], 0
+    rows = sorted(group_lines(boxes), key=lambda ln: np.mean([b[1] + b[3] / 2 for b in ln]))
+    ordered = [b for line in rows for b in sorted(line, key=lambda b: b[0])]
+    return ordered, len(rows)
+
+
+def group_lines(boxes: list) -> list[list]:
+    """Regroupe les boîtes en lignes (chevauchement vertical >= LINE_OVERLAP, de proche en proche)."""
     parent = list(range(len(boxes)))
 
     def find(i):
@@ -207,17 +236,22 @@ def sort_reading_order(boxes: list) -> tuple[list, int]:
     lines: dict[int, list] = {}
     for i, b in enumerate(boxes):
         lines.setdefault(find(i), []).append(b)
-    rows = sorted(lines.values(), key=lambda ln: np.mean([b[1] + b[3] / 2 for b in ln]))
-    ordered = [b for line in rows for b in sorted(line, key=lambda b: b[0])]
-    return ordered, len(rows)
+    return list(lines.values())
 
 
-def extract_chars(binary: np.ndarray, boxes: list, pad: int = 2) -> list[np.ndarray]:
-    """Découpe chaque caractère en ne gardant QUE sa tache blanche (les voisins sont effacés)."""
+def extract_chars(binary: np.ndarray, boxes: list, pad: int = 2, rebuilt: list | None = None) -> list[np.ndarray]:
+    """Découpe chaque caractère en ne gardant QUE sa tache blanche (les voisins sont effacés).
+
+    Les boîtes `rebuilt` (caractère recollé ou coupé) gardent tous les pixels blancs de la boîte.
+    """
     _, labels = cv2.connectedComponents(binary, connectivity=8)
     H, W = binary.shape
     chars = []
+    rebuilt = set(rebuilt or [])
     for x, y, w, h in boxes:
+        if (x, y, w, h) in rebuilt:
+            chars.append(binary[y: y + h, x: x + w].copy())
+            continue
         roi = labels[y : y + h, x : x + w]
         lab = Counter(roi[binary[y : y + h, x : x + w] > 0].ravel()).most_common(1)[0][0]
         mask = np.where(labels == lab, 255, 0).astype(np.uint8)
@@ -225,6 +259,243 @@ def extract_chars(binary: np.ndarray, boxes: list, pad: int = 2) -> list[np.ndar
         chars.append(mask[y0:y1, x0:x1])
     return chars
 
+
+
+# --------------------------------------------------------------------------- #
+# Améliorations (version 2 de la segmentation) — chacune activable séparément
+# --------------------------------------------------------------------------- #
+@dataclass(frozen=True)
+class SegOptions:
+    """Améliorations de la segmentation, mesurées une par une (docs/explications.md, étape 2e).
+
+    Retenues (version 2) : edge_filter et split_wide. Les autres ont été mesurées et n'aident
+    pas sur nos plaques ; elles restent disponibles pour refaire la comparaison (--ablation).
+    """
+
+    edge_filter: bool = False  # RETENUE : écarter bande bleue, drapeau, bords de cadre pris pour des « 1 »
+    split_wide: bool = False  # RETENUE : séparer deux caractères collés
+    deskew: bool = False  # non retenue : redresser une plaque penchée avant de découper
+    remove_lines: bool = False  # non retenue : effacer les longs traits du cadre
+    merge_split: bool = False  # non retenue : recoller un caractère coupé en deux (M -> « 1 1 »)
+    two_lines: bool = False  # non retenue : cohérence des hauteurs ligne par ligne (plaques sur deux lignes)
+
+
+LEGACY = SegOptions()  # version 1 : celle utilisée au début de l'annotation
+SEGMENTATION_VERSIONS = {"1": LEGACY, "2": SegOptions(edge_filter=True, split_wide=True)}
+SEGMENTATION_VERSION = "2"  # version actuelle, enregistrée avec chaque annotation (colonne « segmentation »)
+DEFAULT_OPTIONS = SEGMENTATION_VERSIONS[SEGMENTATION_VERSION]
+
+
+def options_for(version: str | int | None) -> SegOptions:
+    """Options d'une version de segmentation. Vide = version 1 (annotations faites avant la colonne)."""
+    v = str(version or "1")
+    if v not in SEGMENTATION_VERSIONS:
+        raise ValueError(f"version de segmentation inconnue : {v!r}")
+    return SEGMENTATION_VERSIONS[v]
+
+
+def _median_gap(boxes: list) -> float:
+    xs = sorted(boxes)
+    gaps = [b[0] - (a[0] + a[2]) for a, b in zip(xs, xs[1:])]
+    gaps = [g for g in gaps if g > 0]
+    return float(np.median(gaps)) if gaps else max(1.0, 0.2 * float(np.median([b[2] for b in boxes])))
+
+
+def _sat(hsv: np.ndarray, binary: np.ndarray, b) -> float:
+    x, y, w, h = b
+    px = hsv[y: y + h, x: x + w][binary[y: y + h, x: x + w] > 0]
+    return float(np.median(px[:, 1])) if len(px) else 0.0
+
+
+def _stroke(dt: np.ndarray, b) -> float:
+    x, y, w, h = b
+    return 2.0 * float(dt[y: y + h, x: x + w].max())
+
+
+def _is_edge_artifact(c, others: list, side: int, hsv: np.ndarray, binary: np.ndarray, dt: np.ndarray) -> bool:
+    """Le premier ou le dernier « caractère » est-il en fait un morceau de bande, de drapeau ou de cadre ?"""
+    x, y, w, h = c
+    hs = np.array([b[3] for b in others], float)
+    med_h = float(np.median(hs))
+    # 1. Couleur : une bande bleue ou un cadre rouge est bien plus saturé que les vrais caractères.
+    if w / h < 0.6 and _sat(hsv, binary, c) - np.median([_sat(hsv, binary, b) for b in others]) >= 60:
+        return True
+    if w / h >= 0.45:  # au-delà, ce n'est pas une simple barre
+        return False
+    nb = others[0] if side == 0 else others[-1]
+    gap = nb[0] - (x + w) if side == 0 else x - (nb[0] + nb[2])
+    isolated = gap > 2.0 * _median_gap(others)
+    overlapping = gap < 0  # une barre qui chevauche son voisin n'est pas un caractère de la même ligne
+    # 2. Alignement : haut et bas comparés à la droite qui passe par les autres caractères (plaque penchée comprise).
+    xc = np.array([b[0] + b[2] / 2 for b in others], float)
+    tops = np.array([b[1] for b in others], float)
+    bots = tops + hs
+    if len(others) >= 3 and np.ptp(xc) > 0:
+        top_fit, bot_fit = np.polyval(np.polyfit(xc, tops, 1), x + w / 2), np.polyval(np.polyfit(xc, bots, 1), x + w / 2)
+    else:
+        top_fit, bot_fit = float(np.median(tops)), float(np.median(bots))
+    misaligned = max(abs(y - top_fit), abs(y + h - bot_fit)) / med_h >= 0.15 or abs(h / med_h - 1) >= 0.15
+    # 3. Épaisseur : un bord de cadre est souvent plus fin que le trait des caractères.
+    thin = _stroke(dt, c) < 0.75 * float(np.median([_stroke(dt, b) for b in others]))
+    return (isolated or overlapping) and (misaligned or thin)
+
+
+def drop_edge_artifacts(boxes: list, binary: np.ndarray, resized: np.ndarray, max_per_side: int = 2) -> list:
+    """Retire, à gauche puis à droite, les boîtes qui ressemblent à une bande ou à un bord (au plus 2 par côté)."""
+    if len(boxes) < 4:
+        return boxes
+    hsv = cv2.cvtColor(resized, cv2.COLOR_BGR2HSV)
+    dt = cv2.distanceTransform(binary, cv2.DIST_L2, 3)
+    boxes = sorted(boxes)
+    for side in (0, -1):
+        for _ in range(max_per_side):
+            if len(boxes) < 4:
+                break
+            cand = boxes[side]
+            others = boxes[1:] if side == 0 else boxes[:-1]
+            if not _is_edge_artifact(cand, others, side, hsv, binary, dt):
+                break
+            boxes.remove(cand)
+    return boxes
+
+
+def remove_long_lines(binary: np.ndarray) -> np.ndarray:
+    """Efface les traits horizontaux plus longs que 0,6 x H et verticaux plus longs que 0,8 x H (cadre)."""
+    H = binary.shape[0]
+    horiz = cv2.morphologyEx(binary, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (int(0.6 * H), 1)))
+    vert = cv2.morphologyEx(binary, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, int(0.8 * H))))
+    lines = cv2.dilate(cv2.bitwise_or(horiz, vert), np.ones((3, 3), np.uint8))
+    return cv2.bitwise_and(binary, cv2.bitwise_not(lines))
+
+
+def _cut_columns(mask: np.ndarray, k: int, med_w: float) -> list[int] | None:
+    """Colonnes de coupe pour k morceaux : le minimum de la projection verticale près de chaque
+    coupe « régulière ». None si une coupe ne tombe pas dans un vrai creux (colonne presque vide)."""
+    proj = (mask > 0).sum(axis=0).astype(float)
+    w = mask.shape[1]
+    valley = VALLEY_RATIO * float(np.median(proj[proj > 0])) if (proj > 0).any() else 0.0
+    cuts = []
+    for j in range(1, k):
+        c = round(j * w / k)
+        lo, hi = max(1, c - int(0.3 * med_w)), min(w - 1, c + int(0.3 * med_w) + 1)
+        if hi <= lo:
+            return None
+        cut = lo + int(np.argmin(proj[lo:hi]))
+        if proj[cut] > valley:
+            return None
+        cuts.append(cut)
+    return cuts
+
+
+VALLEY_RATIO = 0.35  # une coupe est acceptée si la colonne a moins de 35 % de l'encre d'une colonne typique
+
+
+def split_wide_boxes(binary: np.ndarray, wide: list, cands: list, f: CharFilterParams) -> tuple[list, list]:
+    """Coupe les taches de bonne hauteur mais au moins 1,6 fois trop larges (caractères collés).
+
+    On essaie 2, 3 puis 4 morceaux et on garde le premier découpage dont toutes les coupes tombent
+    dans un creux ; s'il n'y en a pas, la tache reste entière (ou reste écartée si elle l'était).
+    """
+    if len(cands) < 3:  # pas assez de caractères pour connaître la largeur normale
+        return cands, []
+    med_h = float(np.median([b[3] for b in cands]))
+    normal = [b for b in cands if b[2] / b[3] >= 0.35] or cands  # largeur médiane sans les « 1 » fins
+    med_w = float(np.median([b[2] for b in normal]))
+    out, pieces = [], []
+    for b in cands + wide:
+        x, y, w, h = b
+        done = False
+        if w >= 1.6 * med_w and abs(h - med_h) <= f.height_tolerance * med_h:
+            mask = binary[y: y + h, x: x + w]
+            for k in range(2, min(4, round(w / med_w) + 1) + 1):
+                cuts = _cut_columns(mask, k, med_w)
+                if cuts is None:
+                    continue
+                parts = []
+                for a, z in zip([0] + cuts, cuts + [w]):
+                    sub = mask[:, a:z]
+                    rows = np.flatnonzero(sub.any(axis=1))
+                    if z - a < 2 or len(rows) == 0:
+                        break
+                    piece = (x + a, y + int(rows[0]), z - a, int(rows[-1] - rows[0] + 1))
+                    fill = cv2.countNonZero(binary[piece[1]: piece[1] + piece[3], piece[0]: piece[0] + piece[2]])
+                    if (piece[3] < (1 - f.height_tolerance) * med_h or not f.min_aspect <= piece[2] / piece[3] <= f.max_aspect
+                            or fill / (piece[2] * piece[3]) < f.min_fill):
+                        break
+                    parts.append(piece)
+                else:
+                    out += parts
+                    pieces += parts
+                    done = True
+                    break
+        if not done and b in cands:
+            out.append(b)
+    return out, pieces
+
+
+def merge_split_boxes(boxes: list) -> tuple[list, list]:
+    """Recolle deux boîtes voisines, fines et très proches, dont l'union a la largeur d'un caractère normal."""
+    if len(boxes) < 3:
+        return boxes, []
+    boxes = sorted(boxes)
+    normal = [b for b in boxes if b[2] / b[3] >= 0.35] or boxes
+    med_w = float(np.median([b[2] for b in normal]))
+    gap_ref = _median_gap(boxes)
+    out, merged, i = [], [], 0
+    while i < len(boxes):
+        a = boxes[i]
+        if i + 1 < len(boxes):
+            b = boxes[i + 1]
+            gap = b[0] - (a[0] + a[2])
+            same_line = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) >= 0.7 * min(a[3], b[3])
+            x0, y0 = min(a[0], b[0]), min(a[1], b[1])
+            x1, y1 = max(a[0] + a[2], b[0] + b[2]), max(a[1] + a[3], b[1] + b[3])
+            if (a[2] / a[3] < 0.35 and b[2] / b[3] < 0.35 and same_line and gap < 0.5 * gap_ref
+                    and x1 - x0 <= 1.2 * med_w):
+                m = (x0, y0, x1 - x0, y1 - y0)
+                out.append(m)
+                merged.append(m)
+                i += 2
+                continue
+        out.append(a)
+        i += 1
+    return out, merged
+
+
+def line_height_filter(cands: list, f: CharFilterParams) -> list:
+    """Cohérence des hauteurs LIGNE PAR LIGNE : une 2e ligne de caractères un peu plus petits est gardée
+    si sa hauteur médiane fait au moins 60 % de celle de la plus grande ligne."""
+    if len(cands) < 3:
+        return cands
+    lines = group_lines(cands)
+    lines = [ln for ln in lines if len(ln) >= 2] or lines
+    tallest = max(float(np.median([b[3] for b in ln])) for ln in lines)
+    kept = []
+    for ln in lines:
+        med = float(np.median([b[3] for b in ln]))
+        if med >= 0.6 * tallest:
+            kept += [b for b in ln if abs(b[3] - med) <= f.height_tolerance * med]
+    return kept
+
+
+def estimate_skew(boxes: list) -> float:
+    """Angle (degrés) de la ligne de texte la plus longue, par régression sur le bas des caractères."""
+    if len(boxes) < 3:
+        return 0.0
+    best = max(group_lines(boxes), key=len)
+    if len(best) < 3:
+        return 0.0
+    xc = np.array([b[0] + b[2] / 2 for b in best], float)
+    yb = np.array([b[1] + b[3] for b in best], float)
+    yt = np.array([b[1] for b in best], float)
+    slope = (np.polyfit(xc, yb, 1)[0] + np.polyfit(xc, yt, 1)[0]) / 2
+    return float(np.degrees(np.arctan(slope)))
+
+
+def rotate(img: np.ndarray, angle: float) -> np.ndarray:
+    h, w = img.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+    return cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 # --------------------------------------------------------------------------- #
 # Pipeline complet
@@ -235,27 +506,57 @@ def segment_plate(
     fp: CharFilterParams = CharFilterParams(),
     height: int = PLATE_HEIGHT,
     polarity: str = "auto",
+    opts: SegOptions | None = None,
 ) -> Segmentation:
     """Plaque recadrée (BGR) -> Segmentation (caractères dans l'ordre de lecture).
 
     polarity="auto" : on essaie les deux hypothèses et on garde celle qui produit le plus de
     caractères plausibles ; à égalité, celle où le blanc occupe le moins de place (les
     caractères couvrent moins de surface que le fond).
+    opts : améliorations de la version 2 (None = DEFAULT_OPTIONS ; LEGACY = version 1).
     """
+    opts = DEFAULT_OPTIONS if opts is None else opts
     resized = resize_to_height(plate_bgr, height)
+    seg = _segment_resized(resized, bp, fp, polarity, opts)
+    if opts.deskew:
+        angle = estimate_skew(seg.boxes)
+        if MIN_SKEW <= abs(angle) <= MAX_SKEW:
+            seg2 = _segment_resized(rotate(resized, angle), bp, fp, polarity, opts)
+            if len(seg2.boxes) >= len(seg.boxes):
+                seg = seg2
+    return seg
+
+
+MIN_SKEW, MAX_SKEW = 3.0, 30.0  # redresser seulement entre 3° et 30° d'inclinaison
+
+
+def _segment_resized(resized: np.ndarray, bp: BinarizeParams, fp: CharFilterParams, polarity: str,
+                     opts: SegOptions) -> Segmentation:
     gray = to_gray(resized)
     options = ["dark_on_light", "light_on_dark"] if polarity == "auto" else [polarity]
     best = None
     for pol in options:
         raw = binarize(gray, bp, pol)
         clean = open_close(raw, bp.morph_kernel)
-        boxes, rejected, n = find_char_boxes(clean, fp)
+        if opts.remove_lines:
+            clean = remove_long_lines(clean)
+        boxes, rejected, n, wide = find_candidates(clean, fp, per_line=opts.two_lines)
+        rebuilt = []
+        if opts.split_wide:
+            boxes, pieces = split_wide_boxes(clean, wide, boxes, fp)
+            rebuilt += pieces
+        if opts.merge_split:
+            boxes, merged = merge_split_boxes(boxes)
+            rebuilt += merged
+        if opts.edge_filter:
+            boxes = drop_edge_artifacts(boxes, clean, resized)
         key = (len(boxes), -cv2.countNonZero(clean))
         if best is None or key > best[0]:
-            best = (key, pol, raw, clean, boxes, rejected, n)
-    _, pol, raw, clean, boxes, rejected, n = best
+            best = (key, pol, raw, clean, boxes, rejected, n, rebuilt)
+    _, pol, raw, clean, boxes, rejected, n, rebuilt = best
     ordered, n_lines = sort_reading_order(boxes)
-    return Segmentation(resized, gray, raw, clean, pol, ordered, n_lines, extract_chars(clean, ordered), rejected, n)
+    return Segmentation(resized, gray, raw, clean, pol, ordered, n_lines, extract_chars(clean, ordered, rebuilt=rebuilt),
+                        rejected, n)
 
 
 def segment_characters(plate_bgr: np.ndarray, **kw) -> list[np.ndarray]:
@@ -463,10 +764,47 @@ def _count_histogram(counts: list[int]) -> None:
     plt.close(fig)
 
 
+def ablation() -> list[dict]:
+    """Mesure chaque amélioration de la version 2, seule puis combinée : nombre de plaques dont le
+    nombre de caractères découpés est exact, sur la référence (43) et sur les plaques provisoires
+    valides (copies exclues, si annotations/plates_provisional.csv existe)."""
+    from dataclasses import replace
+    sets = {"reference": [(r["crop"], int(r["n_chars"])) for r in load_reference()]}
+    prov = ROOT / "annotations" / "plates_provisional.csv"
+    if prov.exists():
+        with open(prov, newline="", encoding="utf-8") as f:
+            sets["provisoires"] = [(r["crop"], len(r["texte"])) for r in csv.DictReader(f)
+                                   if r["statut"] == "valide" and not r["copie_de"]]
+    imgs = {c: cv2.imread(str(PLATES_DIR / c)) for s_ in sets.values() for c, _ in s_}
+    v2 = SEGMENTATION_VERSIONS["2"]
+    configs = [("version 1", LEGACY)]
+    configs += [(f"v1 + {name}", replace(LEGACY, **{name: True}))
+                for name in ("edge_filter", "split_wide", "deskew", "remove_lines", "merge_split", "two_lines")]
+    configs += [("version 2 (edge_filter + split_wide)", v2), ("v2 + deskew", replace(v2, deskew=True)),
+                ("v2 + two_lines", replace(v2, two_lines=True))]
+    base = {c: len(segment_plate(imgs[c], opts=LEGACY).boxes) for c in imgs}
+    rows = []
+    for name, opts in tqdm(configs, desc="ablation"):
+        k = {c: len(segment_plate(imgs[c], opts=opts).boxes) for c in imgs}
+        row = {"config": name}
+        for sname, items in sets.items():
+            row[sname] = {"exactes": sum(k[c] == n for c, n in items), "n": len(items),
+                          "gagnees": sum(k[c] == n != base[c] for c, n in items),
+                          "perdues": sum(base[c] == n != k[c] for c, n in items)}
+        rows.append(row)
+    print(f"\n{'configuration':38s}" + "".join(f"{s_:>26s}" for s_ in sets))
+    for r in rows:
+        print(f"{r['config']:38s}" + "".join(
+            f"{r[s_]['exactes']:>8d}/{r[s_]['n']:<3d}(+{r[s_]['gagnees']:<2d} -{r[s_]['perdues']:<2d})      " for s_ in sets))
+    (OUTPUTS_DIR / "segmentation_ablation.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--plate", type=Path, help="Figure étape par étape pour une plaque.")
     p.add_argument("--compare", action="store_true", help="Compare les binarisations sur la référence.")
+    p.add_argument("--ablation", action="store_true", help="Mesure chaque amélioration de la version 2.")
     p.add_argument("--method", choices=["otsu", "adaptive"], default=BinarizeParams.method)
     p.add_argument("--block-size", type=int, default=BinarizeParams.block_size)
     p.add_argument("--C", type=int, default=BinarizeParams.C)
@@ -475,6 +813,8 @@ def main(argv: list[str] | None = None) -> int:
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
     if a.compare:
         compare_methods()
+    elif a.ablation:
+        ablation()
     elif a.plate:
         print(f"[ok] {figure_steps(a.plate, bp)}")
     else:

@@ -50,7 +50,7 @@ from src.annotate import PLATES_DIR, crop_image, normalize_text
 from src.duplicates import GROUPS_CSV, load_groups
 from src.features import CHAR_SIZE, normalize_char
 from src.paths import CHARS_DIR, OUTPUTS_DIR
-from src.segment_chars import REFERENCE_CSV, segment_plate
+from src.segment_chars import REFERENCE_CSV, SEGMENTATION_VERSION, options_for, segment_plate
 
 CLASSES = list(string.digits + string.ascii_uppercase)  # les 36 classes : 0-9 puis A-Z
 RARE_THRESHOLD = 10  # en dessous de 10 exemples d'entraînement, une classe est « rare »
@@ -87,14 +87,16 @@ def usable_plates(source: str) -> list[dict]:
     """Liste de {crop, texte, n_segmentes} des plaques dont on peut étiqueter les caractères."""
     if source in ("annotations", "provisional"):
         with open(plate_truth_csv(source), newline="", encoding="utf-8") as f:
-            return [{"crop": r["crop"], "texte": r["texte"], "n_segmentes": int(r["n_segmentes"])}
+            return [{"crop": r["crop"], "texte": r["texte"], "n_segmentes": int(r["n_segmentes"]),
+                     "segmentation": r.get("segmentation") or "1"}
                     for r in csv.DictReader(f)
                     if r["statut"] == "valide" and r["segmentation_ok"] == "1" and not r["copie_de"]]
     if source == "reference":
         out = []
         with open(REFERENCE_CSV, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                out.append({"crop": r["crop"], "texte": normalize_text(r["text"]), "n_segmentes": None})
+                out.append({"crop": r["crop"], "texte": normalize_text(r["text"]), "n_segmentes": None,
+                            "segmentation": SEGMENTATION_VERSION})
         return out
     raise ValueError(source)
 
@@ -109,7 +111,8 @@ def build(source: str = "annotations", size: int = CHAR_SIZE) -> dict:
         if img is None:
             skipped.append({"crop": p["crop"], "raison": "image introuvable"})
             continue
-        seg = segment_plate(img)
+        # Même segmentation que celle montrée à l'annotation : sinon les lettres pourraient se décaler.
+        seg = segment_plate(img, opts=options_for(p["segmentation"]))
         n, texte = len(seg.boxes), p["texte"]
         expected = p["n_segmentes"] if p["n_segmentes"] is not None else len(texte)
         if n != expected or n != len(texte):

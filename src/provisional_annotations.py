@@ -34,7 +34,7 @@ import cv2
 from src.annotate import (ANNOT_DIR, ANNOTATEURS, DONE, FIELDS, PLATES_DIR, PROPOSALS_CSV, _num, crop_image,
                           csv_path, load_annotations, normalize_text)
 from src.duplicates import GROUPS_CSV, load_groups
-from src.segment_chars import REFERENCE_CSV, segment_plate
+from src.segment_chars import REFERENCE_CSV, SEGMENTATION_VERSION, segment_plate
 
 PROVISIONAL_CSV = ANNOT_DIR / "plates_provisional.csv"
 COLUMNS = FIELDS + ["copie_de", "raison"]
@@ -62,7 +62,7 @@ def _row(crop: str, groups: dict, statut: str, texte: str, source: str, raison: 
             "statut": statut, "texte": texte, "n_segmentes": n,
             "segmentation_ok": int(statut == "valide" and texte != "" and len(texte) == n),
             "caracteres_refuses": "", "modifie_le": "", "source": source, "proposition": "", "doute": "",
-            "note": "", "copie_de": "", "raison": raison}
+            "note": "", "segmentation": SEGMENTATION_VERSION, "copie_de": "", "raison": raison}
 
 
 def _category(raison: str) -> str:
@@ -87,6 +87,9 @@ def build(out: Path = PROVISIONAL_CSV) -> dict:
                 if keep:  # on garde le jugement humain sur la segmentation (cases décochées)
                     row["segmentation_ok"] = int(r["segmentation_ok"] == "1")
                     row["caracteres_refuses"] = r["caracteres_refuses"]
+                    # ... et la segmentation qui était affichée (version 1 si la colonne est vide)
+                    row["n_segmentes"] = r["n_segmentes"]
+                    row["segmentation"] = r.get("segmentation") or "1"
                 rows[crop] = row
 
     # 2. Propositions de lecture.

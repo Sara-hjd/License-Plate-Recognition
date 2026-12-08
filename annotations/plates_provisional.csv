@@ -1,478 +1,478 @@
-crop,image,groupe,annotateur,statut,texte,n_segmentes,segmentation_ok,caracteres_refuses,modifie_le,source,proposition,doute,note,copie_de,raison
-Cars0_0.png,Cars0,Cars0,,valide,KL01CA2555,10,1,,,reference,,,,,
-Cars1_0.png,Cars1,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,,
-Cars2_0.png,Cars2,Cars2,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars3_0.png,Cars3,Cars3,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars4_0.png,Cars4,Cars4,,valide,PU18BES,7,1,,,reference,,,,,
-Cars6_0.png,Cars6,Cars6,sara,valide,80211N,7,0,,,proposition,,,,,fantaisie lisible
-Cars7_0.png,Cars7,Cars7,marwa,valide,YSX213,6,1,,,proposition,,,,,
-Cars8_0.png,Cars8,Cars8,,valide,G526JHD,7,1,,,reference,,,,,
-Cars9_0.png,Cars9,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,,
-Cars10_0.png,Cars10,Cars10,sara,exclue,,,0,,,proposition,,,,,hésitation : 2 lignes (TN 37 CS / 2765) ; CS ou C5 : série indienne = lettres -> CS
-Cars11_0.png,Cars11,Cars11,,valide,WOR516K,7,1,,,reference,,,,,
-Cars12_0.png,Cars12,Cars12,,valide,MH12BG7237,10,1,,,reference,,,,,
-Cars13_0.png,Cars13,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,,
-Cars14_0.png,Cars14,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,,
-Cars15_0.png,Cars15,Cars15,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars16_0.png,Cars16,Cars16,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars17_0.png,Cars17,Cars17,marwa,valide,YSX213,6,1,,,proposition,,,,,
-Cars18_0.png,Cars18,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,,
-Cars19_0.png,Cars19,Cars19,marwa,valide,AFR2011,7,1,,,proposition,,,,,
-Cars21_0.png,Cars21,Cars21,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars22_0.png,Cars22,Cars22,sara,valide,YAMRAJ,3,0,,,proposition,,,,,fantaisie lisible
-Cars23_0.png,Cars23,Cars23,marwa,valide,9214,4,1,,,proposition,,,,,
-Cars24_0.png,Cars24,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,,
-Cars25_0.png,Cars25,Cars25,,valide,BYHM136,7,1,,,reference,,,,,
-Cars26_0.png,Cars26,Cars26,sara,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars27_0.png,Cars27,Cars3,marwa,exclue,,,0,,,proposition,,,,Cars3_0.png,hésitation I/1
-Cars28_0.png,Cars28,Cars28,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars29_0.png,Cars29,Cars23,marwa,valide,9214,4,1,,,proposition,,,,Cars23_0.png,
-Cars30_0.png,Cars30,Cars30,sara,valide,SBA1234A,9,0,,,proposition,,,,,
-Cars30_1.png,Cars30,Cars30,sara,valide,JPK6546,10,0,,,proposition,,,,,
-Cars31_0.png,Cars31,Cars31,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars32_0.png,Cars32,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,,fantaisie lisible
-Cars33_0.png,Cars33,Cars33,,valide,OX65AWD,7,1,,,reference,,,,,
-Cars34_0.png,Cars34,Cars34,,valide,DL7CN5617,10,0,,,reference,,,,,
-Cars35_0.png,Cars35,Cars35,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars36_0.png,Cars36,Cars36,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars37_0.png,Cars37,Cars37,marwa,valide,FAST,6,0,,,proposition,,,,,fantaisie lisible
-Cars38_0.png,Cars38,Cars38,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (US)
-Cars39_0.png,Cars39,Cars39,,valide,MH15BD8877,10,1,,,reference,,,,,
-Cars40_0.png,Cars40,Cars26,sara,exclue,,,0,,,proposition,,,,Cars26_0.png,proposé hors_latin
-Cars41_0.png,Cars41,Cars41,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (US)
-Cars42_0.png,Cars42,Cars25,,valide,BYHM136,7,1,,,reference,,,,Cars25_0.png,
-Cars43_0.png,Cars43,Cars43,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars44_0.png,Cars44,Cars44,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars45_0.png,Cars45,Cars45,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1 O/0
-Cars46_0.png,Cars46,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,,
-Cars47_0.png,Cars47,Cars47,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars47_1.png,Cars47,Cars47,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars48_0.png,Cars48,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,Cars14_0.png,
-Cars49_0.png,Cars49,Cars49,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars50_0.png,Cars50,Cars4,,valide,PU18BES,7,1,,,reference,,,,Cars4_0.png,
-Cars51_0.png,Cars51,Cars51,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars52_0.png,Cars52,Cars39,,valide,MH15BD8877,10,1,,,reference,,,,Cars39_0.png,
-Cars53_0.png,Cars53,Cars53,sara,exclue,,,0,,,proposition,,,,,hésitation O/0 I/1
-Cars54_0.png,Cars54,Cars54,marwa,valide,LTM378,6,1,,,proposition,,,,,
-Cars55_0.png,Cars55,Cars23,marwa,valide,9214,4,1,,,proposition,,,,Cars23_0.png,
-Cars56_0.png,Cars56,Cars56,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars57_0.png,Cars57,Cars57,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars58_0.png,Cars58,Cars58,,valide,MH01DB0001,10,1,,,reference,,,,,
-Cars59_0.png,Cars59,Cars59,marwa,exclue,,,0,,,proposition,,,,,hésitation : petite (60x30 px) ; 1661 ou 1681 à vérifier
-Cars60_0.png,Cars60,Cars60,sara,valide,OS802HN,7,1,,,proposition,,,,,
-Cars61_0.png,Cars61,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,,
-Cars62_0.png,Cars62,Cars62,sara,valide,WATTUP,5,0,,,proposition,,,,,fantaisie lisible
-Cars63_0.png,Cars63,Cars63,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars64_0.png,Cars64,Cars64,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars65_0.png,Cars65,Cars65,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (US)
-Cars66_0.png,Cars66,Cars23,marwa,valide,9214,4,1,,,proposition,,,,Cars23_0.png,
-Cars67_0.png,Cars67,Cars67,sara,valide,MH14BN7077,3,0,,,proposition,,,,,
-Cars68_0.png,Cars68,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,Cars13_0.png,
-Cars69_0.png,Cars69,Cars69,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars70_0.png,Cars70,Cars70,sara,exclue,,,0,,,proposition,,,,,hésitation I/1 S/5
-Cars71_0.png,Cars71,Cars71,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars71_1.png,Cars71,Cars71,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars72_0.png,Cars72,Cars34,,valide,DL7CN5617,10,0,,,reference,,,,Cars34_0.png,
-Cars73_0.png,Cars73,Cars73,sara,valide,TN99F2378,9,1,,,proposition,,,,,
-Cars74_0.png,Cars74,Cars74,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1 O/0
-Cars76_0.png,Cars76,Cars76,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars76_1.png,Cars76,Cars76,marwa,exclue,,,0,,,proposition,,,,,hésitation : grands caractères stylisés « RSS » (peut-être des chiffres) ; MH-31 / EA à gauche
-Cars77_0.png,Cars77,Cars77,sara,valide,HR26CU6799,9,0,,,proposition,,,,,
-Cars78_0.png,Cars78,Cars78,,valide,KL54A2670,9,1,,,reference,,,,,
-Cars79_0.png,Cars79,Cars79,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars80_0.png,Cars80,Cars80,marwa,valide,BAD231,6,1,,,proposition,,,,,
-Cars81_0.png,Cars81,Cars81,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars81_1.png,Cars81,Cars81,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars82_0.png,Cars82,Cars82,,valide,UP16TC1366,8,0,,,reference,,,,,
-Cars83_0.png,Cars83,Cars83,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars84_0.png,Cars84,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,Cars24_0.png,
-Cars85_0.png,Cars85,Cars85,marwa,valide,VU63GTY,8,0,,,proposition,,,,,
-Cars85_1.png,Cars85,Cars85,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars86_0.png,Cars86,Cars86,sara,valide,MH14DX9937,10,1,,,proposition,,,,,
-Cars87_0.png,Cars87,Cars87,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5 I/1
-Cars87_1.png,Cars87,Cars87,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars88_0.png,Cars88,Cars88,sara,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars89_0.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars89_1.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars89_2.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars90_0.png,Cars90,Cars90,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars91_0.png,Cars91,Cars49,sara,exclue,,,0,,,proposition,,,,Cars49_0.png,hésitation I/1
-Cars92_0.png,Cars92,Cars92,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars93_0.png,Cars93,Cars93,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars93_1.png,Cars93,Cars93,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars94_0.png,Cars94,Cars94,marwa,valide,NBEYOND,8,0,,,proposition,,,,,fantaisie lisible
-Cars95_0.png,Cars95,Cars92,marwa,exclue,,,0,,,proposition,,,,Cars92_0.png,proposé hors_latin
-Cars96_0.png,Cars96,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,Cars1_0.png,
-Cars97_0.png,Cars97,Cars97,,valide,KA05MG1909,10,1,,,reference,,,,,
-Cars98_0.png,Cars98,Cars98,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars99_0.png,Cars99,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,,
-Cars100_0.png,Cars100,Cars100,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5 O/0
-Cars101_0.png,Cars101,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,Cars24_0.png,
-Cars102_0.png,Cars102,Cars102,sara,valide,6861136,7,1,,,proposition,,,,,
-Cars103_0.png,Cars103,Cars103,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars104_0.png,Cars104,Cars104,sara,valide,NL60LXB,7,1,,,proposition,,,,,
-Cars105_0.png,Cars105,Cars30,sara,valide,SBA1234A,9,0,,,proposition,,,,Cars30_0.png,
-Cars105_1.png,Cars105,Cars30,sara,valide,JPK6546,10,0,,,proposition,,,,Cars30_1.png,
-Cars106_0.png,Cars106,Cars106,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars106_1.png,Cars106,Cars106,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars107_0.png,Cars107,Cars43,marwa,exclue,,,0,,,proposition,,,,Cars43_0.png,hésitation B/8
-Cars108_0.png,Cars108,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,Cars9_0.png,
-Cars109_0.png,Cars109,Cars74,marwa,exclue,,,0,,,proposition,,,,Cars74_0.png,hésitation I/1 O/0
-Cars110_0.png,Cars110,Cars110,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars110_1.png,Cars110,Cars110,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars111_0.png,Cars111,Cars111,marwa,valide,MH20EE7598,10,1,,,proposition,,,,,
-Cars112_0.png,Cars112,Cars112,sara,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars113_0.png,Cars113,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,,fantaisie lisible
-Cars114_0.png,Cars114,Cars114,sara,exclue,,,0,,,proposition,,,,,"hésitation : 2 lignes, police décorative ; le 4e chiffre est peut-être hors du cadre"
-Cars115_0.png,Cars115,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,Cars18_0.png,
-Cars116_0.png,Cars116,Cars116,marwa,valide,MK3532,6,1,,,proposition,,,,,
-Cars117_0.png,Cars117,Cars117,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars118_0.png,Cars118,Cars118,marwa,valide,JA62UAR,8,0,,,proposition,,,,,
-Cars119_0.png,Cars119,Cars119,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars120_0.png,Cars120,Cars120,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars122_0.png,Cars122,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,Cars32_0.png,fantaisie lisible
-Cars123_0.png,Cars123,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,,
-Cars124_0.png,Cars124,Cars124,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars124_1.png,Cars124,Cars124,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars125_0.png,Cars125,Cars125,marwa,valide,RP66887,5,0,,,proposition,,,,,
-Cars126_0.png,Cars126,Cars97,,valide,KA05MG1909,10,1,,,reference,,,,Cars97_0.png,
-Cars127_0.png,Cars127,Cars127,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars128_0.png,Cars128,Cars33,,valide,OX65AWD,7,1,,,reference,,,,Cars33_0.png,
-Cars129_0.png,Cars129,Cars129,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars130_0.png,Cars130,Cars130,sara,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars131_0.png,Cars131,Cars114,sara,exclue,,,0,,,proposition,,,,Cars114_0.png,"hésitation : 2 lignes, police décorative ; le 4e chiffre est peut-être hors du cadre"
-Cars132_0.png,Cars132,Cars132,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars132_1.png,Cars132,Cars132,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars133_0.png,Cars133,Cars133,sara,valide,1268,4,1,,,proposition,,,,,
-Cars134_0.png,Cars134,Cars134,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars135_0.png,Cars135,Cars26,sara,exclue,,,0,,,proposition,,,,Cars26_0.png,proposé hors_latin
-Cars136_0.png,Cars136,Cars136,sara,valide,U15474,6,1,,,proposition,,,,,
-Cars137_0.png,Cars137,Cars137,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars138_0.png,Cars138,Cars138,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars139_0.png,Cars139,Cars139,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars140_0.png,Cars140,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,,
-Cars141_0.png,Cars141,Cars141,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars142_0.png,Cars142,Cars142,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars143_0.png,Cars143,Cars143,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars143_1.png,Cars143,Cars143,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars144_0.png,Cars144,Cars144,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars145_0.png,Cars145,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,Cars140_0.png,
-Cars146_0.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars146_1.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars146_2.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars146_3.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars147_0.png,Cars147,Cars0,,valide,KL01CA2555,10,1,,,reference,,,,Cars0_0.png,
-Cars148_0.png,Cars148,Cars148,,valide,MH01BB550,10,0,,,reference,,,,,
-Cars149_0.png,Cars149,Cars149,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars150_0.png,Cars150,Cars150,sara,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars151_0.png,Cars151,Cars151,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars152_0.png,Cars152,Cars152,sara,valide,DL49AK49,8,1,,,proposition,,,,,
-Cars153_0.png,Cars153,Cars43,marwa,exclue,,,0,,,proposition,,,,Cars43_0.png,hésitation B/8
-Cars154_0.png,Cars154,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,Cars99_0.png,
-Cars155_0.png,Cars155,Cars155,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars156_0.png,Cars156,Cars156,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars157_0.png,Cars157,Cars157,marwa,valide,PTB557K,4,0,,,proposition,,,,,
-Cars158_0.png,Cars158,Cars158,sara,valide,695299,6,1,,,proposition,,,,,
-Cars159_0.png,Cars159,Cars34,,valide,DL7CN5617,10,0,,,reference,,,,Cars34_0.png,
-Cars160_0.png,Cars160,Cars160,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars161_0.png,Cars161,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,Cars18_0.png,
-Cars162_0.png,Cars162,Cars162,sara,exclue,,,0,,,proposition,,,,,hésitation O/0 B/8
-Cars163_0.png,Cars163,Cars163,,valide,LR33TEE,8,0,,,reference,,,,,
-Cars164_0.png,Cars164,Cars164,sara,valide,GT,2,1,,,proposition,,,,,fantaisie lisible
-Cars165_0.png,Cars165,Cars165,marwa,valide,TN21AU1153,10,1,,,proposition,,,,,
-Cars166_0.png,Cars166,Cars166,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (US)
-Cars167_0.png,Cars167,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,,
-Cars168_0.png,Cars168,Cars168,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars169_0.png,Cars169,Cars156,sara,exclue,,,0,,,proposition,,,,Cars156_0.png,hésitation I/1
-Cars170_0.png,Cars170,Cars170,marwa,exclue,,,0,,,proposition,,,,,hésitation : petite plaque rouge (Washington DC) ; peut-être incomplète
-Cars171_0.png,Cars171,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,Cars13_0.png,
-Cars172_0.png,Cars172,Cars172,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars173_0.png,Cars173,Cars173,marwa,valide,WMY9051,7,1,,,proposition,,,,,
-Cars174_0.png,Cars174,Cars174,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars175_0.png,Cars175,Cars175,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars176_0.png,Cars176,Cars176,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars177_0.png,Cars177,Cars177,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars178_0.png,Cars178,Cars178,sara,exclue,,,0,,,proposition,,,,,hésitation S/5
-Cars178_1.png,Cars178,Cars178,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars179_0.png,Cars179,Cars179,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5 O/0
-Cars180_0.png,Cars180,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,Cars113_0.png,fantaisie lisible
-Cars181_0.png,Cars181,Cars181,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars182_0.png,Cars182,Cars182,,valide,V12LAF,7,0,,,reference,,,,,
-Cars183_0.png,Cars183,Cars183,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars184_0.png,Cars184,Cars184,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars185_0.png,Cars185,Cars185,sara,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars186_0.png,Cars186,Cars186,,valide,26SPF4,6,1,,,reference,,,,,
-Cars187_0.png,Cars187,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,Cars14_0.png,
-Cars189_0.png,Cars189,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,Cars140_0.png,
-Cars190_0.png,Cars190,Cars78,,valide,KL54A2670,9,1,,,reference,,,,Cars78_0.png,
-Cars191_0.png,Cars191,Cars191,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars192_0.png,Cars192,Cars192,sara,valide,E4GLE,6,0,,,proposition,,,,,
-Cars193_0.png,Cars193,Cars193,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars194_0.png,Cars194,Cars194,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars195_0.png,Cars195,Cars195,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars196_0.png,Cars196,Cars196,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars197_0.png,Cars197,Cars163,,valide,LR33TEE,8,0,,,reference,,,,Cars163_0.png,
-Cars198_0.png,Cars198,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,Cars9_0.png,
-Cars199_0.png,Cars199,Cars199,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars200_0.png,Cars200,Cars191,marwa,exclue,,,0,,,proposition,,,,Cars191_0.png,hésitation O/0
-Cars201_0.png,Cars201,Cars163,,valide,LR33TEE,8,0,,,reference,,,,Cars163_0.png,
-Cars202_0.png,Cars202,Cars202,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars203_0.png,Cars203,Cars74,marwa,exclue,,,0,,,proposition,,,,Cars74_0.png,hésitation I/1 O/0
-Cars204_0.png,Cars204,Cars204,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars205_0.png,Cars205,Cars205,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars205_1.png,Cars205,Cars205,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars206_0.png,Cars206,Cars206,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars207_0.png,Cars207,Cars207,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars208_0.png,Cars208,Cars208,marwa,valide,V8,2,1,,,proposition,,,,,fantaisie lisible
-Cars209_0.png,Cars209,Cars209,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars210_0.png,Cars210,Cars199,marwa,exclue,,,0,,,proposition,,,,Cars199_0.png,hésitation O/0
-Cars211_0.png,Cars211,Cars211,marwa,valide,F65022,5,0,,,proposition,,,,,
-Cars212_0.png,Cars212,Cars212,sara,valide,KL65H4383,9,1,,,proposition,,,,,
-Cars213_0.png,Cars213,Cars213,marwa,valide,DID2,2,0,,,proposition,,,,,fantaisie lisible
-Cars214_0.png,Cars214,Cars214,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars215_0.png,Cars215,Cars215,marwa,valide,MH20CH9984,6,0,,,proposition,,,,,
-Cars215_1.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars215_2.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars215_3.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars216_0.png,Cars216,Cars129,marwa,exclue,,,0,,,proposition,,,,Cars129_0.png,hésitation O/0
-Cars217_0.png,Cars217,Cars19,marwa,valide,AFR2011,7,1,,,proposition,,,,Cars19_0.png,
-Cars218_0.png,Cars218,Cars218,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars219_0.png,Cars219,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,,
-Cars220_0.png,Cars220,Cars220,sara,exclue,,,0,,,proposition,,,,,hésitation O/0 S/5
-Cars221_0.png,Cars221,Cars221,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars222_0.png,Cars222,Cars186,,valide,26SPF4,6,1,,,reference,,,,Cars186_0.png,
-Cars223_0.png,Cars223,Cars223,sara,valide,VHA634,5,0,,,proposition,,,,,
-Cars223_1.png,Cars223,Cars223,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars223_2.png,Cars223,Cars223,sara,valide,VHA800,6,1,,,proposition,,,,,
-Cars224_0.png,Cars224,Cars224,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars224_1.png,Cars224,Cars224,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars225_0.png,Cars225,Cars118,marwa,valide,JA62UAR,8,0,,,proposition,,,,Cars118_0.png,
-Cars226_0.png,Cars226,Cars226,sara,valide,TN19S4523,10,0,,,proposition,,,,,
-Cars227_0.png,Cars227,Cars227,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars228_0.png,Cars228,Cars228,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars228_1.png,Cars228,Cars228,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars230_0.png,Cars230,Cars163,,valide,LR33TEE,8,0,,,reference,,,,Cars163_0.png,
-Cars231_0.png,Cars231,Cars231,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars232_0.png,Cars232,Cars232,marwa,valide,D13,3,1,,,proposition,,,,,
-Cars233_0.png,Cars233,Cars82,,valide,UP16TC1366,8,0,,,reference,,,,Cars82_0.png,
-Cars234_0.png,Cars234,Cars234,,exclue,,,0,,,reference,,,,,IM4U555 : hésitation I/1
-Cars235_0.png,Cars235,Cars235,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars236_0.png,Cars236,Cars236,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars237_0.png,Cars237,Cars237,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars238_0.png,Cars238,Cars92,marwa,exclue,,,0,,,proposition,,,,Cars92_0.png,proposé hors_latin
-Cars239_0.png,Cars239,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,Cars167_0.png,
-Cars240_0.png,Cars240,Cars240,sara,valide,1CDAF,5,1,,,proposition,,,,,
-Cars241_0.png,Cars241,Cars241,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5
-Cars242_0.png,Cars242,Cars2,sara,exclue,,,0,,,proposition,,,,Cars2_0.png,fantaisie pas parfaitement lisible
-Cars243_0.png,Cars243,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,Cars219_0.png,
-Cars244_0.png,Cars244,Cars244,sara,valide,2180127,7,1,,,proposition,,,,,
-Cars245_0.png,Cars245,Cars130,sara,exclue,,,0,,,proposition,,,,Cars130_0.png,hésitation B/8
-Cars246_0.png,Cars246,Cars246,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars247_0.png,Cars247,Cars10,sara,exclue,,,0,,,proposition,,,,Cars10_0.png,hésitation : 2 lignes (TN 37 CS / 2765) ; CS ou C5 : série indienne = lettres -> CS
-Cars248_0.png,Cars248,Cars248,sara,valide,MH12DE1433,10,1,,,proposition,,,,,
-Cars249_0.png,Cars249,Cars249,,valide,KA42N0852,6,0,,,reference,,,,,
-Cars249_1.png,Cars249,Cars249,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars249_2.png,Cars249,Cars249,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars250_0.png,Cars250,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,Cars1_0.png,
-Cars251_0.png,Cars251,Cars251,sara,valide,H982FKL,8,0,,,proposition,,,,,
-Cars252_0.png,Cars252,Cars252,marwa,valide,DAN54P,6,1,,,proposition,,,,,
-Cars253_0.png,Cars253,Cars253,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars254_0.png,Cars254,Cars254,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars255_0.png,Cars255,Cars255,sara,valide,MH20EJ0364,10,1,,,proposition,,,,,
-Cars256_0.png,Cars256,Cars31,marwa,exclue,,,0,,,proposition,,,,Cars31_0.png,proposé illisible
-Cars257_0.png,Cars257,Cars257,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars258_0.png,Cars258,Cars258,sara,valide,KA01AC5957,5,0,,,proposition,,,,,
-Cars259_0.png,Cars259,Cars111,marwa,valide,MH20EE7598,10,1,,,proposition,,,,Cars111_0.png,
-Cars260_0.png,Cars260,Cars260,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars261_0.png,Cars261,Cars261,sara,exclue,,,0,,,proposition,,,,,hésitation : dernier chiffre en partie coupé par le bord du recadrage
-Cars262_0.png,Cars262,Cars262,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1 B/8
-Cars263_0.png,Cars263,Cars263,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars264_0.png,Cars264,Cars264,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars265_0.png,Cars265,Cars265,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars266_0.png,Cars266,Cars215,marwa,valide,MH20CH9984,6,0,,,proposition,,,,Cars215_0.png,
-Cars266_1.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,Cars215_1.png,hésitation O/0
-Cars266_2.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,Cars215_2.png,proposé pas_une_plaque
-Cars266_3.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,Cars215_3.png,hésitation O/0
-Cars267_0.png,Cars267,Cars267,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars267_1.png,Cars267,Cars267,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars268_0.png,Cars268,Cars268,sara,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars269_0.png,Cars269,Cars269,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5 I/1
-Cars269_1.png,Cars269,Cars269,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars270_0.png,Cars270,Cars270,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars271_0.png,Cars271,Cars51,marwa,exclue,,,0,,,proposition,,,,Cars51_0.png,hésitation O/0
-Cars272_0.png,Cars272,Cars272,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars273_0.png,Cars273,Cars183,sara,exclue,,,0,,,proposition,,,,Cars183_0.png,hésitation O/0
-Cars274_0.png,Cars274,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,Cars32_0.png,fantaisie lisible
-Cars275_0.png,Cars275,Cars275,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars276_0.png,Cars276,Cars74,marwa,exclue,,,0,,,proposition,,,,Cars74_0.png,hésitation I/1 O/0
-Cars277_0.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars277_1.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars277_2.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars278_0.png,Cars278,Cars278,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars279_0.png,Cars279,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,Cars61_0.png,
-Cars280_0.png,Cars280,Cars280,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars281_0.png,Cars281,Cars58,,valide,MH01DB0001,10,1,,,reference,,,,Cars58_0.png,
-Cars282_0.png,Cars282,Cars102,sara,valide,6861136,7,1,,,proposition,,,,Cars102_0.png,
-Cars283_0.png,Cars283,Cars283,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars283_1.png,Cars283,Cars283,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars284_0.png,Cars284,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,Cars99_0.png,
-Cars285_0.png,Cars285,Cars130,sara,exclue,,,0,,,proposition,,,,Cars130_0.png,hésitation B/8
-Cars286_0.png,Cars286,Cars36,sara,exclue,,,0,,,proposition,,,,Cars36_0.png,hésitation I/1
-Cars287_0.png,Cars287,Cars34,,valide,DL7CN5617,10,0,,,reference,,,,Cars34_0.png,
-Cars288_0.png,Cars288,Cars275,,exclue,,,0,,,reference,,,,Cars275_0.png,référence hors format officiel connu (inconnu)
-Cars289_0.png,Cars289,Cars289,marwa,exclue,,,0,,,proposition,,,,,hésitation S/5
-Cars290_0.png,Cars290,Cars290,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars292_0.png,Cars292,Cars35,marwa,exclue,,,0,,,proposition,,,,Cars35_0.png,hésitation B/8
-Cars293_0.png,Cars293,Cars231,sara,exclue,,,0,,,proposition,,,,Cars231_0.png,hésitation I/1
-Cars294_0.png,Cars294,Cars294,sara,exclue,,,0,,,proposition,,,,,hésitation I/1 O/0
-Cars295_0.png,Cars295,Cars295,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars295_1.png,Cars295,Cars295,marwa,exclue,,,0,,,proposition,,,,,proposé hors_latin
-Cars296_0.png,Cars296,Cars296,sara,valide,145,3,1,,,proposition,,,,,
-Cars297_0.png,Cars297,Cars234,,exclue,,,0,,,reference,,,,Cars234_0.png,IM4U555 : hésitation I/1
-Cars298_0.png,Cars298,Cars298,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars299_0.png,Cars299,Cars299,,valide,SDN7484U,8,1,,,reference,,,,,
-Cars300_0.png,Cars300,Cars26,sara,exclue,,,0,,,proposition,,,,Cars26_0.png,proposé hors_latin
-Cars301_0.png,Cars301,Cars8,,valide,G526JHD,7,1,,,reference,,,,Cars8_0.png,
-Cars302_0.png,Cars302,Cars302,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars302_1.png,Cars302,Cars302,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars303_0.png,Cars303,Cars78,,valide,KL54A2670,9,1,,,reference,,,,Cars78_0.png,
-Cars304_0.png,Cars304,Cars304,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (US)
-Cars305_0.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars305_1.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars305_2.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars306_0.png,Cars306,Cars306,sara,valide,LAWYER,6,1,,,proposition,,,,,fantaisie lisible
-Cars307_0.png,Cars307,Cars307,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars308_0.png,Cars308,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,Cars123_0.png,
-Cars309_0.png,Cars309,Cars309,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars310_0.png,Cars310,Cars79,sara,exclue,,,0,,,proposition,,,,Cars79_0.png,hésitation O/0
-Cars311_0.png,Cars311,Cars311,marwa,valide,TN21AT8349,7,0,,,proposition,,,,,
-Cars311_1.png,Cars311,Cars311,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars312_0.png,Cars312,Cars4,,valide,PU18BES,7,1,,,reference,,,,Cars4_0.png,
-Cars313_0.png,Cars313,Cars94,marwa,valide,NBEYOND,8,0,,,proposition,,,,Cars94_0.png,fantaisie lisible
-Cars314_0.png,Cars314,Cars314,sara,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars315_0.png,Cars315,Cars315,marwa,valide,J98257,7,0,,,proposition,,,,,
-Cars316_0.png,Cars316,Cars316,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars316_1.png,Cars316,Cars316,sara,exclue,,,0,,,proposition,,,,,hésitation O/0 B/8
-Cars317_0.png,Cars317,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,Cars24_0.png,
-Cars318_0.png,Cars318,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,Cars14_0.png,
-Cars319_0.png,Cars319,Cars319,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars320_0.png,Cars320,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,Cars99_0.png,
-Cars321_0.png,Cars321,Cars321,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (inconnu)
-Cars322_0.png,Cars322,Cars322,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars323_0.png,Cars323,Cars73,sara,valide,TN99F2378,9,1,,,proposition,,,,Cars73_0.png,
-Cars324_0.png,Cars324,Cars182,,valide,V12LAF,7,0,,,reference,,,,Cars182_0.png,
-Cars325_0.png,Cars325,Cars325,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars326_0.png,Cars326,Cars150,sara,exclue,,,0,,,proposition,,,,Cars150_0.png,hésitation B/8
-Cars327_0.png,Cars327,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,Cars1_0.png,
-Cars328_0.png,Cars328,Cars234,,exclue,,,0,,,reference,,,,Cars234_0.png,IM4U555 : hésitation I/1
-Cars329_0.png,Cars329,Cars329,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars330_0.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars330_1.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars330_2.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars331_0.png,Cars331,Cars331,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0 B/8
-Cars332_0.png,Cars332,Cars3,marwa,exclue,,,0,,,proposition,,,,Cars3_0.png,hésitation I/1
-Cars333_0.png,Cars333,Cars255,sara,valide,MH20EJ0364,10,1,,,proposition,,,,Cars255_0.png,
-Cars334_0.png,Cars334,Cars334,sara,exclue,,,0,,,proposition,,,,,hésitation B/8 O/0
-Cars335_0.png,Cars335,Cars205,sara,exclue,,,0,,,proposition,,,,Cars205_0.png,hésitation O/0
-Cars335_1.png,Cars335,Cars205,sara,exclue,,,0,,,proposition,,,,Cars205_1.png,proposé pas_une_plaque
-Cars336_0.png,Cars336,Cars150,sara,exclue,,,0,,,proposition,,,,Cars150_0.png,hésitation B/8
-Cars338_0.png,Cars338,Cars338,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars339_0.png,Cars339,Cars160,marwa,exclue,,,0,,,proposition,,,,Cars160_0.png,proposé pas_une_plaque
-Cars340_0.png,Cars340,Cars340,marwa,valide,VX54FVL,7,1,,,proposition,,,,,
-Cars341_0.png,Cars341,Cars246,marwa,exclue,,,0,,,proposition,,,,Cars246_0.png,hésitation O/0
-Cars342_0.png,Cars342,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,Cars32_0.png,fantaisie lisible
-Cars343_0.png,Cars343,Cars343,sara,valide,SKIPGAS,7,1,,,proposition,,,,,fantaisie lisible
-Cars344_0.png,Cars344,Cars344,,exclue,,,0,,,reference,,,,,référence hors format officiel connu (SE)
-Cars345_0.png,Cars345,Cars345,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars346_0.png,Cars346,Cars191,marwa,exclue,,,0,,,proposition,,,,Cars191_0.png,hésitation O/0
-Cars347_0.png,Cars347,Cars347,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars348_0.png,Cars348,Cars309,sara,exclue,,,0,,,proposition,,,,Cars309_0.png,hésitation O/0
-Cars349_0.png,Cars349,Cars349,sara,valide,PY56BXU,9,0,,,proposition,,,,,
-Cars350_0.png,Cars350,Cars350,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1 O/0
-Cars351_0.png,Cars351,Cars351,sara,exclue,,,0,,,proposition,,,,,hésitation B/8 O/0
-Cars352_0.png,Cars352,Cars352,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars352_1.png,Cars352,Cars352,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars353_0.png,Cars353,Cars191,marwa,exclue,,,0,,,proposition,,,,Cars191_0.png,hésitation O/0
-Cars354_0.png,Cars354,Cars354,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars355_0.png,Cars355,Cars355,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars356_0.png,Cars356,Cars356,sara,valide,BSMART2,1,0,,,proposition,,,,,fantaisie lisible
-Cars357_0.png,Cars357,Cars35,marwa,exclue,,,0,,,proposition,,,,Cars35_0.png,hésitation B/8
-Cars358_0.png,Cars358,Cars358,marwa,valide,PZ62FDX,8,0,,,proposition,,,,,
-Cars358_1.png,Cars358,Cars358,marwa,exclue,,,0,,,proposition,,,,,hésitation : lu FDZ (et FDX sur Cars358_0) : à comparer
-Cars359_0.png,Cars359,Cars359,sara,exclue,,,0,,,proposition,,,,,hésitation : petite (44x19 px) ; G ou C à vérifier
-Cars360_0.png,Cars360,Cars360,marwa,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars361_0.png,Cars361,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,Cars113_0.png,fantaisie lisible
-Cars363_0.png,Cars363,Cars363,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars364_0.png,Cars364,Cars151,marwa,exclue,,,0,,,proposition,,,,Cars151_0.png,hésitation B/8
-Cars365_0.png,Cars365,Cars365,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars366_0.png,Cars366,Cars43,marwa,exclue,,,0,,,proposition,,,,Cars43_0.png,hésitation B/8
-Cars367_0.png,Cars367,Cars344,,exclue,,,0,,,reference,,,,Cars344_0.png,référence hors format officiel connu (SE)
-Cars368_0.png,Cars368,Cars232,marwa,valide,D13,3,1,,,proposition,,,,Cars232_0.png,
-Cars369_0.png,Cars369,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,Cars167_0.png,
-Cars370_0.png,Cars370,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,Cars140_0.png,
-Cars371_0.png,Cars371,Cars371,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars372_0.png,Cars372,Cars372,sara,valide,HR26CE1485,10,1,,,proposition,,,,,
-Cars373_0.png,Cars373,Cars373,,valide,TN21BC6225,10,1,,,reference,,,,,
-Cars374_0.png,Cars374,Cars374,sara,exclue,,,0,,,proposition,,,,,hésitation S/5
-Cars375_0.png,Cars375,Cars375,marwa,exclue,,,0,,,proposition,,,,,proposé pas_une_plaque
-Cars376_0.png,Cars376,Cars120,marwa,exclue,,,0,,,proposition,,,,Cars120_0.png,hésitation B/8
-Cars377_0.png,Cars377,Cars25,,valide,BYHM136,7,1,,,reference,,,,Cars25_0.png,
-Cars378_0.png,Cars378,Cars378,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars379_0.png,Cars379,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,Cars46_0.png,
-Cars380_0.png,Cars380,Cars380,marwa,valide,W718AX,7,0,,,proposition,,,,,
-Cars381_0.png,Cars381,Cars381,sara,valide,2089563,7,1,,,proposition,,,,,
-Cars382_0.png,Cars382,Cars382,,valide,CRAIG,5,1,,,reference,,,,,
-Cars383_0.png,Cars383,Cars383,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars385_0.png,Cars385,Cars176,sara,exclue,,,0,,,proposition,,,,Cars176_0.png,hésitation O/0
-Cars386_0.png,Cars386,Cars386,,valide,AB44887,8,0,,,reference,,,,,
-Cars387_0.png,Cars387,Cars387,,valide,HR26AZ5927,10,1,,,reference,,,,,
-Cars388_0.png,Cars388,Cars388,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars389_0.png,Cars389,Cars386,,valide,AB44887,8,0,,,reference,,,,Cars386_0.png,
-Cars390_0.png,Cars390,Cars47,marwa,exclue,,,0,,,proposition,,,,Cars47_0.png,proposé illisible
-Cars390_1.png,Cars390,Cars47,marwa,exclue,,,0,,,proposition,,,,Cars47_1.png,proposé illisible
-Cars391_0.png,Cars391,Cars57,marwa,exclue,,,0,,,proposition,,,,Cars57_0.png,hésitation B/8
-Cars392_0.png,Cars392,Cars392,marwa,valide,DZVG49,7,0,,,proposition,,,,,
-Cars393_0.png,Cars393,Cars265,,exclue,,,0,,,reference,,,,Cars265_0.png,référence hors format officiel connu (inconnu)
-Cars394_0.png,Cars394,Cars394,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars395_0.png,Cars395,Cars262,marwa,exclue,,,0,,,proposition,,,,Cars262_0.png,hésitation I/1 B/8
-Cars396_0.png,Cars396,Cars396,marwa,valide,REAP3R,6,1,,,proposition,,,,,fantaisie lisible
-Cars397_0.png,Cars397,Cars23,marwa,valide,9214,4,1,,,proposition,,,,Cars23_0.png,
-Cars398_0.png,Cars398,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,Cars61_0.png,
-Cars399_0.png,Cars399,Cars33,,valide,OX65AWD,7,1,,,reference,,,,Cars33_0.png,
-Cars400_0.png,Cars400,Cars193,marwa,exclue,,,0,,,proposition,,,,Cars193_0.png,hésitation B/8
-Cars401_0.png,Cars401,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,Cars123_0.png,
-Cars402_0.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,Cars305_0.png,proposé illisible
-Cars402_1.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,Cars305_1.png,proposé pas_une_plaque
-Cars402_2.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,Cars305_2.png,proposé illisible
-Cars403_0.png,Cars403,Cars403,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars403_1.png,Cars403,Cars403,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars404_0.png,Cars404,Cars404,marwa,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars405_0.png,Cars405,Cars405,sara,exclue,,,0,,,proposition,,,,,hésitation : petite (70x32 px) ; EC ou LC à vérifier
-Cars406_0.png,Cars406,Cars133,sara,valide,1268,4,1,,,proposition,,,,Cars133_0.png,
-Cars407_0.png,Cars407,Cars407,marwa,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars408_0.png,Cars408,Cars408,sara,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars409_0.png,Cars409,Cars409,marwa,valide,RK977AF,6,0,,,proposition,,,,,
-Cars410_0.png,Cars410,Cars410,sara,exclue,,,0,,,proposition,,,,,hésitation O/0
-Cars411_0.png,Cars411,Cars411,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1
-Cars412_0.png,Cars412,Cars163,,valide,LR33TEE,8,0,,,reference,,,,Cars163_0.png,
-Cars413_0.png,Cars413,Cars295,marwa,exclue,,,0,,,proposition,,,,Cars295_0.png,proposé hors_latin
-Cars413_1.png,Cars413,Cars295,marwa,exclue,,,0,,,proposition,,,,Cars295_1.png,proposé hors_latin
-Cars414_0.png,Cars414,Cars414,sara,exclue,,,0,,,proposition,,,,,fantaisie pas parfaitement lisible
-Cars415_0.png,Cars415,Cars415,marwa,valide,MH12NE8922,0,0,,,proposition,,,,,
-Cars416_0.png,Cars416,Cars416,sara,valide,172TMJ,6,1,,,proposition,,,,,
-Cars417_0.png,Cars417,Cars80,marwa,valide,BAD231,6,1,,,proposition,,,,Cars80_0.png,
-Cars418_0.png,Cars418,Cars33,,valide,OX65AWD,7,1,,,reference,,,,Cars33_0.png,
-Cars419_0.png,Cars419,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,Cars46_0.png,
-Cars420_0.png,Cars420,Cars343,sara,valide,SKIPGAS,7,1,,,proposition,,,,Cars343_0.png,fantaisie lisible
-Cars421_0.png,Cars421,Cars421,marwa,exclue,,,0,,,proposition,,,,,proposé illisible
-Cars422_0.png,Cars422,Cars422,sara,valide,MH20EE7596,9,0,,,proposition,,,,,
-Cars423_0.png,Cars423,Cars423,marwa,valide,P3RVP,7,0,,,proposition,,,,,
-Cars424_0.png,Cars424,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,Cars219_0.png,
-Cars425_0.png,Cars425,Cars8,,valide,G526JHD,7,1,,,reference,,,,Cars8_0.png,
-Cars426_0.png,Cars426,Cars382,,valide,CRAIG,5,1,,,reference,,,,Cars382_0.png,
-Cars427_0.png,Cars427,Cars427,sara,exclue,,,0,,,proposition,,,,,hésitation I/1 O/0
-Cars428_0.png,Cars428,Cars3,marwa,exclue,,,0,,,proposition,,,,Cars3_0.png,hésitation I/1
-Cars429_0.png,Cars429,Cars429,marwa,exclue,,,0,,,proposition,,,,,hésitation I/1 S/5
-Cars430_0.png,Cars430,Cars430,sara,exclue,,,0,,,proposition,,,,,hésitation B/8
-Cars431_0.png,Cars431,Cars56,sara,exclue,,,0,,,proposition,,,,Cars56_0.png,fantaisie pas parfaitement lisible
-Cars432_0.png,Cars432,Cars152,sara,valide,DL49AK49,8,1,,,proposition,,,,Cars152_0.png,
+crop,image,groupe,annotateur,statut,texte,n_segmentes,segmentation_ok,caracteres_refuses,modifie_le,source,proposition,doute,note,segmentation,copie_de,raison
+Cars0_0.png,Cars0,Cars0,,valide,KL01CA2555,10,1,,,reference,,,,2,,
+Cars1_0.png,Cars1,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,2,,
+Cars2_0.png,Cars2,Cars2,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars3_0.png,Cars3,Cars3,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars4_0.png,Cars4,Cars4,,valide,PU18BES,7,1,,,reference,,,,2,,
+Cars6_0.png,Cars6,Cars6,sara,valide,80211N,7,0,,,proposition,,,,2,,fantaisie lisible
+Cars7_0.png,Cars7,Cars7,marwa,valide,YSX213,6,1,,,proposition,,,,2,,
+Cars8_0.png,Cars8,Cars8,,valide,G526JHD,7,1,,,reference,,,,2,,
+Cars9_0.png,Cars9,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,2,,
+Cars10_0.png,Cars10,Cars10,sara,exclue,,,0,,,proposition,,,,2,,hésitation : 2 lignes (TN 37 CS / 2765) ; CS ou C5 : série indienne = lettres -> CS
+Cars11_0.png,Cars11,Cars11,,valide,WOR516K,7,1,,,reference,,,,2,,
+Cars12_0.png,Cars12,Cars12,,valide,MH12BG7237,10,1,,,reference,,,,2,,
+Cars13_0.png,Cars13,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,2,,
+Cars14_0.png,Cars14,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,2,,
+Cars15_0.png,Cars15,Cars15,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars16_0.png,Cars16,Cars16,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars17_0.png,Cars17,Cars17,marwa,valide,YSX213,6,1,,,proposition,,,,2,,
+Cars18_0.png,Cars18,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,2,,
+Cars19_0.png,Cars19,Cars19,marwa,valide,AFR2011,7,1,,,proposition,,,,2,,
+Cars21_0.png,Cars21,Cars21,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars22_0.png,Cars22,Cars22,sara,valide,YAMRAJ,5,0,,,proposition,,,,2,,fantaisie lisible
+Cars23_0.png,Cars23,Cars23,marwa,valide,9214,3,0,,,proposition,,,,2,,
+Cars24_0.png,Cars24,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,2,,
+Cars25_0.png,Cars25,Cars25,,valide,BYHM136,7,1,,,reference,,,,2,,
+Cars26_0.png,Cars26,Cars26,sara,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars27_0.png,Cars27,Cars3,marwa,exclue,,,0,,,proposition,,,,2,Cars3_0.png,hésitation I/1
+Cars28_0.png,Cars28,Cars28,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars29_0.png,Cars29,Cars23,marwa,valide,9214,3,0,,,proposition,,,,2,Cars23_0.png,
+Cars30_0.png,Cars30,Cars30,sara,valide,SBA1234A,9,0,,,proposition,,,,2,,
+Cars30_1.png,Cars30,Cars30,sara,valide,JPK6546,8,0,,,proposition,,,,2,,
+Cars31_0.png,Cars31,Cars31,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars32_0.png,Cars32,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,2,,fantaisie lisible
+Cars33_0.png,Cars33,Cars33,,valide,OX65AWD,7,1,,,reference,,,,2,,
+Cars34_0.png,Cars34,Cars34,,valide,DL7CN5617,9,1,,,reference,,,,2,,
+Cars35_0.png,Cars35,Cars35,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars36_0.png,Cars36,Cars36,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars37_0.png,Cars37,Cars37,marwa,valide,FAST,5,0,,,proposition,,,,2,,fantaisie lisible
+Cars38_0.png,Cars38,Cars38,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (US)
+Cars39_0.png,Cars39,Cars39,,valide,MH15BD8877,10,1,,,reference,,,,2,,
+Cars40_0.png,Cars40,Cars26,sara,exclue,,,0,,,proposition,,,,2,Cars26_0.png,proposé hors_latin
+Cars41_0.png,Cars41,Cars41,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (US)
+Cars42_0.png,Cars42,Cars25,,valide,BYHM136,7,1,,,reference,,,,2,Cars25_0.png,
+Cars43_0.png,Cars43,Cars43,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars44_0.png,Cars44,Cars44,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars45_0.png,Cars45,Cars45,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1 O/0
+Cars46_0.png,Cars46,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,2,,
+Cars47_0.png,Cars47,Cars47,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars47_1.png,Cars47,Cars47,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars48_0.png,Cars48,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,2,Cars14_0.png,
+Cars49_0.png,Cars49,Cars49,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars50_0.png,Cars50,Cars4,,valide,PU18BES,7,1,,,reference,,,,2,Cars4_0.png,
+Cars51_0.png,Cars51,Cars51,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars52_0.png,Cars52,Cars39,,valide,MH15BD8877,10,1,,,reference,,,,2,Cars39_0.png,
+Cars53_0.png,Cars53,Cars53,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0 I/1
+Cars54_0.png,Cars54,Cars54,marwa,valide,LTM378,6,1,,,proposition,,,,2,,
+Cars55_0.png,Cars55,Cars23,marwa,valide,9214,3,0,,,proposition,,,,2,Cars23_0.png,
+Cars56_0.png,Cars56,Cars56,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars57_0.png,Cars57,Cars57,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars58_0.png,Cars58,Cars58,,valide,MH01DB0001,10,1,,,reference,,,,2,,
+Cars59_0.png,Cars59,Cars59,marwa,exclue,,,0,,,proposition,,,,2,,hésitation : petite (60x30 px) ; 1661 ou 1681 à vérifier
+Cars60_0.png,Cars60,Cars60,sara,valide,OS802HN,7,1,,,proposition,,,,2,,
+Cars61_0.png,Cars61,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,2,,
+Cars62_0.png,Cars62,Cars62,sara,valide,WATTUP,5,0,,,proposition,,,,2,,fantaisie lisible
+Cars63_0.png,Cars63,Cars63,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars64_0.png,Cars64,Cars64,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars65_0.png,Cars65,Cars65,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (US)
+Cars66_0.png,Cars66,Cars23,marwa,valide,9214,3,0,,,proposition,,,,2,Cars23_0.png,
+Cars67_0.png,Cars67,Cars67,sara,valide,MH14BN7077,3,0,,,proposition,,,,2,,
+Cars68_0.png,Cars68,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,2,Cars13_0.png,
+Cars69_0.png,Cars69,Cars69,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars70_0.png,Cars70,Cars70,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1 S/5
+Cars71_0.png,Cars71,Cars71,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars71_1.png,Cars71,Cars71,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars72_0.png,Cars72,Cars34,,valide,DL7CN5617,9,1,,,reference,,,,2,Cars34_0.png,
+Cars73_0.png,Cars73,Cars73,sara,valide,TN99F2378,9,1,,,proposition,,,,2,,
+Cars74_0.png,Cars74,Cars74,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1 O/0
+Cars76_0.png,Cars76,Cars76,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars76_1.png,Cars76,Cars76,marwa,exclue,,,0,,,proposition,,,,2,,hésitation : grands caractères stylisés « RSS » (peut-être des chiffres) ; MH-31 / EA à gauche
+Cars77_0.png,Cars77,Cars77,sara,valide,HR26CU6799,9,0,,,proposition,,,,2,,
+Cars78_0.png,Cars78,Cars78,,valide,KL54A2670,9,1,,,reference,,,,2,,
+Cars79_0.png,Cars79,Cars79,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars80_0.png,Cars80,Cars80,marwa,valide,BAD231,6,1,,,proposition,,,,2,,
+Cars81_0.png,Cars81,Cars81,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars81_1.png,Cars81,Cars81,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars82_0.png,Cars82,Cars82,,valide,UP16TC1366,10,1,,,reference,,,,2,,
+Cars83_0.png,Cars83,Cars83,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars84_0.png,Cars84,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,2,Cars24_0.png,
+Cars85_0.png,Cars85,Cars85,marwa,valide,VU63GTY,7,1,,,proposition,,,,2,,
+Cars85_1.png,Cars85,Cars85,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars86_0.png,Cars86,Cars86,sara,valide,MH14DX9937,10,1,,,proposition,,,,2,,
+Cars87_0.png,Cars87,Cars87,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5 I/1
+Cars87_1.png,Cars87,Cars87,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars88_0.png,Cars88,Cars88,sara,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars89_0.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars89_1.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars89_2.png,Cars89,Cars89,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars90_0.png,Cars90,Cars90,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars91_0.png,Cars91,Cars49,sara,exclue,,,0,,,proposition,,,,2,Cars49_0.png,hésitation I/1
+Cars92_0.png,Cars92,Cars92,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars93_0.png,Cars93,Cars93,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars93_1.png,Cars93,Cars93,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars94_0.png,Cars94,Cars94,marwa,valide,NBEYOND,7,1,,,proposition,,,,2,,fantaisie lisible
+Cars95_0.png,Cars95,Cars92,marwa,exclue,,,0,,,proposition,,,,2,Cars92_0.png,proposé hors_latin
+Cars96_0.png,Cars96,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,2,Cars1_0.png,
+Cars97_0.png,Cars97,Cars97,,valide,KA05MG1909,10,1,,,reference,,,,2,,
+Cars98_0.png,Cars98,Cars98,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars99_0.png,Cars99,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,2,,
+Cars100_0.png,Cars100,Cars100,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5 O/0
+Cars101_0.png,Cars101,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,2,Cars24_0.png,
+Cars102_0.png,Cars102,Cars102,sara,valide,6861136,7,1,,,proposition,,,,2,,
+Cars103_0.png,Cars103,Cars103,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars104_0.png,Cars104,Cars104,sara,valide,NL60LXB,7,1,,,proposition,,,,2,,
+Cars105_0.png,Cars105,Cars30,sara,valide,SBA1234A,9,0,,,proposition,,,,2,Cars30_0.png,
+Cars105_1.png,Cars105,Cars30,sara,valide,JPK6546,8,0,,,proposition,,,,2,Cars30_1.png,
+Cars106_0.png,Cars106,Cars106,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars106_1.png,Cars106,Cars106,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars107_0.png,Cars107,Cars43,marwa,exclue,,,0,,,proposition,,,,2,Cars43_0.png,hésitation B/8
+Cars108_0.png,Cars108,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,2,Cars9_0.png,
+Cars109_0.png,Cars109,Cars74,marwa,exclue,,,0,,,proposition,,,,2,Cars74_0.png,hésitation I/1 O/0
+Cars110_0.png,Cars110,Cars110,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars110_1.png,Cars110,Cars110,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars111_0.png,Cars111,Cars111,marwa,valide,MH20EE7598,10,1,,,proposition,,,,2,,
+Cars112_0.png,Cars112,Cars112,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars113_0.png,Cars113,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,2,,fantaisie lisible
+Cars114_0.png,Cars114,Cars114,sara,exclue,,,0,,,proposition,,,,2,,"hésitation : 2 lignes, police décorative ; le 4e chiffre est peut-être hors du cadre"
+Cars115_0.png,Cars115,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,2,Cars18_0.png,
+Cars116_0.png,Cars116,Cars116,marwa,valide,MK3532,6,1,,,proposition,,,,2,,
+Cars117_0.png,Cars117,Cars117,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars118_0.png,Cars118,Cars118,marwa,valide,JA62UAR,7,1,,,proposition,,,,2,,
+Cars119_0.png,Cars119,Cars119,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars120_0.png,Cars120,Cars120,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars122_0.png,Cars122,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,2,Cars32_0.png,fantaisie lisible
+Cars123_0.png,Cars123,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,2,,
+Cars124_0.png,Cars124,Cars124,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars124_1.png,Cars124,Cars124,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars125_0.png,Cars125,Cars125,marwa,valide,RP66887,5,0,,,proposition,,,,2,,
+Cars126_0.png,Cars126,Cars97,,valide,KA05MG1909,10,1,,,reference,,,,2,Cars97_0.png,
+Cars127_0.png,Cars127,Cars127,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars128_0.png,Cars128,Cars33,,valide,OX65AWD,7,1,,,reference,,,,2,Cars33_0.png,
+Cars129_0.png,Cars129,Cars129,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars130_0.png,Cars130,Cars130,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars131_0.png,Cars131,Cars114,sara,exclue,,,0,,,proposition,,,,2,Cars114_0.png,"hésitation : 2 lignes, police décorative ; le 4e chiffre est peut-être hors du cadre"
+Cars132_0.png,Cars132,Cars132,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars132_1.png,Cars132,Cars132,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars133_0.png,Cars133,Cars133,sara,valide,1268,4,1,,,proposition,,,,2,,
+Cars134_0.png,Cars134,Cars134,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars135_0.png,Cars135,Cars26,sara,exclue,,,0,,,proposition,,,,2,Cars26_0.png,proposé hors_latin
+Cars136_0.png,Cars136,Cars136,sara,valide,U15474,6,1,,,proposition,,,,2,,
+Cars137_0.png,Cars137,Cars137,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars138_0.png,Cars138,Cars138,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars139_0.png,Cars139,Cars139,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars140_0.png,Cars140,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,2,,
+Cars141_0.png,Cars141,Cars141,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars142_0.png,Cars142,Cars142,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars143_0.png,Cars143,Cars143,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars143_1.png,Cars143,Cars143,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars144_0.png,Cars144,Cars144,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars145_0.png,Cars145,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,2,Cars140_0.png,
+Cars146_0.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars146_1.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars146_2.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars146_3.png,Cars146,Cars146,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars147_0.png,Cars147,Cars0,,valide,KL01CA2555,10,1,,,reference,,,,2,Cars0_0.png,
+Cars148_0.png,Cars148,Cars148,,valide,MH01BB550,10,0,,,reference,,,,2,,
+Cars149_0.png,Cars149,Cars149,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars150_0.png,Cars150,Cars150,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars151_0.png,Cars151,Cars151,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars152_0.png,Cars152,Cars152,sara,valide,DL49AK49,8,1,,,proposition,,,,2,,
+Cars153_0.png,Cars153,Cars43,marwa,exclue,,,0,,,proposition,,,,2,Cars43_0.png,hésitation B/8
+Cars154_0.png,Cars154,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,2,Cars99_0.png,
+Cars155_0.png,Cars155,Cars155,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars156_0.png,Cars156,Cars156,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars157_0.png,Cars157,Cars157,marwa,valide,PTB557K,4,0,,,proposition,,,,2,,
+Cars158_0.png,Cars158,Cars158,sara,valide,695299,6,1,,,proposition,,,,2,,
+Cars159_0.png,Cars159,Cars34,,valide,DL7CN5617,9,1,,,reference,,,,2,Cars34_0.png,
+Cars160_0.png,Cars160,Cars160,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars161_0.png,Cars161,Cars18,sara,valide,M666YOB,7,1,,,proposition,,,,2,Cars18_0.png,
+Cars162_0.png,Cars162,Cars162,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0 B/8
+Cars163_0.png,Cars163,Cars163,,valide,LR33TEE,7,1,,,reference,,,,2,,
+Cars164_0.png,Cars164,Cars164,sara,valide,GT,2,1,,,proposition,,,,2,,fantaisie lisible
+Cars165_0.png,Cars165,Cars165,marwa,valide,TN21AU1153,10,1,,,proposition,,,,2,,
+Cars166_0.png,Cars166,Cars166,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (US)
+Cars167_0.png,Cars167,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,2,,
+Cars168_0.png,Cars168,Cars168,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars169_0.png,Cars169,Cars156,sara,exclue,,,0,,,proposition,,,,2,Cars156_0.png,hésitation I/1
+Cars170_0.png,Cars170,Cars170,marwa,exclue,,,0,,,proposition,,,,2,,hésitation : petite plaque rouge (Washington DC) ; peut-être incomplète
+Cars171_0.png,Cars171,Cars13,marwa,valide,BJR216,6,1,,,proposition,,,,2,Cars13_0.png,
+Cars172_0.png,Cars172,Cars172,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars173_0.png,Cars173,Cars173,marwa,valide,WMY9051,7,1,,,proposition,,,,2,,
+Cars174_0.png,Cars174,Cars174,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars175_0.png,Cars175,Cars175,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars176_0.png,Cars176,Cars176,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars177_0.png,Cars177,Cars177,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars178_0.png,Cars178,Cars178,sara,exclue,,,0,,,proposition,,,,2,,hésitation S/5
+Cars178_1.png,Cars178,Cars178,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars179_0.png,Cars179,Cars179,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5 O/0
+Cars180_0.png,Cars180,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,2,Cars113_0.png,fantaisie lisible
+Cars181_0.png,Cars181,Cars181,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars182_0.png,Cars182,Cars182,,valide,V12LAF,6,1,,,reference,,,,2,,
+Cars183_0.png,Cars183,Cars183,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars184_0.png,Cars184,Cars184,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars185_0.png,Cars185,Cars185,sara,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars186_0.png,Cars186,Cars186,,valide,26SPF4,6,1,,,reference,,,,2,,
+Cars187_0.png,Cars187,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,2,Cars14_0.png,
+Cars189_0.png,Cars189,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,2,Cars140_0.png,
+Cars190_0.png,Cars190,Cars78,,valide,KL54A2670,9,1,,,reference,,,,2,Cars78_0.png,
+Cars191_0.png,Cars191,Cars191,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars192_0.png,Cars192,Cars192,sara,valide,E4GLE,5,1,,,proposition,,,,2,,
+Cars193_0.png,Cars193,Cars193,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars194_0.png,Cars194,Cars194,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars195_0.png,Cars195,Cars195,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars196_0.png,Cars196,Cars196,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars197_0.png,Cars197,Cars163,,valide,LR33TEE,7,1,,,reference,,,,2,Cars163_0.png,
+Cars198_0.png,Cars198,Cars9,,valide,MH01AV8866,10,1,,,reference,,,,2,Cars9_0.png,
+Cars199_0.png,Cars199,Cars199,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars200_0.png,Cars200,Cars191,marwa,exclue,,,0,,,proposition,,,,2,Cars191_0.png,hésitation O/0
+Cars201_0.png,Cars201,Cars163,,valide,LR33TEE,7,1,,,reference,,,,2,Cars163_0.png,
+Cars202_0.png,Cars202,Cars202,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars203_0.png,Cars203,Cars74,marwa,exclue,,,0,,,proposition,,,,2,Cars74_0.png,hésitation I/1 O/0
+Cars204_0.png,Cars204,Cars204,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars205_0.png,Cars205,Cars205,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars205_1.png,Cars205,Cars205,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars206_0.png,Cars206,Cars206,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars207_0.png,Cars207,Cars207,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars208_0.png,Cars208,Cars208,marwa,valide,V8,2,1,,,proposition,,,,2,,fantaisie lisible
+Cars209_0.png,Cars209,Cars209,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars210_0.png,Cars210,Cars199,marwa,exclue,,,0,,,proposition,,,,2,Cars199_0.png,hésitation O/0
+Cars211_0.png,Cars211,Cars211,marwa,valide,F65022,6,1,,,proposition,,,,2,,
+Cars212_0.png,Cars212,Cars212,sara,valide,KL65H4383,9,1,,,proposition,,,,2,,
+Cars213_0.png,Cars213,Cars213,marwa,valide,DID2,2,0,,,proposition,,,,2,,fantaisie lisible
+Cars214_0.png,Cars214,Cars214,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars215_0.png,Cars215,Cars215,marwa,valide,MH20CH9984,6,0,,,proposition,,,,2,,
+Cars215_1.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars215_2.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars215_3.png,Cars215,Cars215,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars216_0.png,Cars216,Cars129,marwa,exclue,,,0,,,proposition,,,,2,Cars129_0.png,hésitation O/0
+Cars217_0.png,Cars217,Cars19,marwa,valide,AFR2011,7,1,,,proposition,,,,2,Cars19_0.png,
+Cars218_0.png,Cars218,Cars218,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars219_0.png,Cars219,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,2,,
+Cars220_0.png,Cars220,Cars220,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0 S/5
+Cars221_0.png,Cars221,Cars221,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars222_0.png,Cars222,Cars186,,valide,26SPF4,6,1,,,reference,,,,2,Cars186_0.png,
+Cars223_0.png,Cars223,Cars223,sara,valide,VHA634,5,0,,,proposition,,,,2,,
+Cars223_1.png,Cars223,Cars223,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars223_2.png,Cars223,Cars223,sara,valide,VHA800,6,1,,,proposition,,,,2,,
+Cars224_0.png,Cars224,Cars224,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars224_1.png,Cars224,Cars224,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars225_0.png,Cars225,Cars118,marwa,valide,JA62UAR,7,1,,,proposition,,,,2,Cars118_0.png,
+Cars226_0.png,Cars226,Cars226,sara,valide,TN19S4523,10,0,,,proposition,,,,2,,
+Cars227_0.png,Cars227,Cars227,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars228_0.png,Cars228,Cars228,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars228_1.png,Cars228,Cars228,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars230_0.png,Cars230,Cars163,,valide,LR33TEE,7,1,,,reference,,,,2,Cars163_0.png,
+Cars231_0.png,Cars231,Cars231,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars232_0.png,Cars232,Cars232,marwa,valide,D13,3,1,,,proposition,,,,2,,
+Cars233_0.png,Cars233,Cars82,,valide,UP16TC1366,10,1,,,reference,,,,2,Cars82_0.png,
+Cars234_0.png,Cars234,Cars234,,exclue,,,0,,,reference,,,,2,,IM4U555 : hésitation I/1
+Cars235_0.png,Cars235,Cars235,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars236_0.png,Cars236,Cars236,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars237_0.png,Cars237,Cars237,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars238_0.png,Cars238,Cars92,marwa,exclue,,,0,,,proposition,,,,2,Cars92_0.png,proposé hors_latin
+Cars239_0.png,Cars239,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,2,Cars167_0.png,
+Cars240_0.png,Cars240,Cars240,sara,valide,1CDAF,5,1,,,proposition,,,,2,,
+Cars241_0.png,Cars241,Cars241,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5
+Cars242_0.png,Cars242,Cars2,sara,exclue,,,0,,,proposition,,,,2,Cars2_0.png,fantaisie pas parfaitement lisible
+Cars243_0.png,Cars243,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,2,Cars219_0.png,
+Cars244_0.png,Cars244,Cars244,sara,valide,2180127,7,1,,,proposition,,,,2,,
+Cars245_0.png,Cars245,Cars130,sara,exclue,,,0,,,proposition,,,,2,Cars130_0.png,hésitation B/8
+Cars246_0.png,Cars246,Cars246,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars247_0.png,Cars247,Cars10,sara,exclue,,,0,,,proposition,,,,2,Cars10_0.png,hésitation : 2 lignes (TN 37 CS / 2765) ; CS ou C5 : série indienne = lettres -> CS
+Cars248_0.png,Cars248,Cars248,sara,valide,MH12DE1433,10,1,,,proposition,,,,2,,
+Cars249_0.png,Cars249,Cars249,,valide,KA42N0852,8,0,,,reference,,,,2,,
+Cars249_1.png,Cars249,Cars249,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars249_2.png,Cars249,Cars249,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars250_0.png,Cars250,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,2,Cars1_0.png,
+Cars251_0.png,Cars251,Cars251,sara,valide,H982FKL,8,0,,,proposition,,,,2,,
+Cars252_0.png,Cars252,Cars252,marwa,valide,DAN54P,6,1,,,proposition,,,,2,,
+Cars253_0.png,Cars253,Cars253,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars254_0.png,Cars254,Cars254,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars255_0.png,Cars255,Cars255,sara,valide,MH20EJ0364,10,1,,,proposition,,,,2,,
+Cars256_0.png,Cars256,Cars31,marwa,exclue,,,0,,,proposition,,,,2,Cars31_0.png,proposé illisible
+Cars257_0.png,Cars257,Cars257,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars258_0.png,Cars258,Cars258,sara,valide,KA01AC5957,6,0,,,proposition,,,,2,,
+Cars259_0.png,Cars259,Cars111,marwa,valide,MH20EE7598,10,1,,,proposition,,,,2,Cars111_0.png,
+Cars260_0.png,Cars260,Cars260,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars261_0.png,Cars261,Cars261,sara,exclue,,,0,,,proposition,,,,2,,hésitation : dernier chiffre en partie coupé par le bord du recadrage
+Cars262_0.png,Cars262,Cars262,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1 B/8
+Cars263_0.png,Cars263,Cars263,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars264_0.png,Cars264,Cars264,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars265_0.png,Cars265,Cars265,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars266_0.png,Cars266,Cars215,marwa,valide,MH20CH9984,6,0,,,proposition,,,,2,Cars215_0.png,
+Cars266_1.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,2,Cars215_1.png,hésitation O/0
+Cars266_2.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,2,Cars215_2.png,proposé pas_une_plaque
+Cars266_3.png,Cars266,Cars215,marwa,exclue,,,0,,,proposition,,,,2,Cars215_3.png,hésitation O/0
+Cars267_0.png,Cars267,Cars267,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars267_1.png,Cars267,Cars267,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars268_0.png,Cars268,Cars268,sara,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars269_0.png,Cars269,Cars269,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5 I/1
+Cars269_1.png,Cars269,Cars269,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars270_0.png,Cars270,Cars270,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars271_0.png,Cars271,Cars51,marwa,exclue,,,0,,,proposition,,,,2,Cars51_0.png,hésitation O/0
+Cars272_0.png,Cars272,Cars272,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars273_0.png,Cars273,Cars183,sara,exclue,,,0,,,proposition,,,,2,Cars183_0.png,hésitation O/0
+Cars274_0.png,Cars274,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,2,Cars32_0.png,fantaisie lisible
+Cars275_0.png,Cars275,Cars275,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars276_0.png,Cars276,Cars74,marwa,exclue,,,0,,,proposition,,,,2,Cars74_0.png,hésitation I/1 O/0
+Cars277_0.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars277_1.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars277_2.png,Cars277,Cars277,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars278_0.png,Cars278,Cars278,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars279_0.png,Cars279,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,2,Cars61_0.png,
+Cars280_0.png,Cars280,Cars280,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars281_0.png,Cars281,Cars58,,valide,MH01DB0001,10,1,,,reference,,,,2,Cars58_0.png,
+Cars282_0.png,Cars282,Cars102,sara,valide,6861136,7,1,,,proposition,,,,2,Cars102_0.png,
+Cars283_0.png,Cars283,Cars283,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars283_1.png,Cars283,Cars283,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars284_0.png,Cars284,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,2,Cars99_0.png,
+Cars285_0.png,Cars285,Cars130,sara,exclue,,,0,,,proposition,,,,2,Cars130_0.png,hésitation B/8
+Cars286_0.png,Cars286,Cars36,sara,exclue,,,0,,,proposition,,,,2,Cars36_0.png,hésitation I/1
+Cars287_0.png,Cars287,Cars34,,valide,DL7CN5617,9,1,,,reference,,,,2,Cars34_0.png,
+Cars288_0.png,Cars288,Cars275,,exclue,,,0,,,reference,,,,2,Cars275_0.png,référence hors format officiel connu (inconnu)
+Cars289_0.png,Cars289,Cars289,marwa,exclue,,,0,,,proposition,,,,2,,hésitation S/5
+Cars290_0.png,Cars290,Cars290,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars292_0.png,Cars292,Cars35,marwa,exclue,,,0,,,proposition,,,,2,Cars35_0.png,hésitation B/8
+Cars293_0.png,Cars293,Cars231,sara,exclue,,,0,,,proposition,,,,2,Cars231_0.png,hésitation I/1
+Cars294_0.png,Cars294,Cars294,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1 O/0
+Cars295_0.png,Cars295,Cars295,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars295_1.png,Cars295,Cars295,marwa,exclue,,,0,,,proposition,,,,2,,proposé hors_latin
+Cars296_0.png,Cars296,Cars296,sara,valide,145,3,1,,,proposition,,,,2,,
+Cars297_0.png,Cars297,Cars234,,exclue,,,0,,,reference,,,,2,Cars234_0.png,IM4U555 : hésitation I/1
+Cars298_0.png,Cars298,Cars298,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars299_0.png,Cars299,Cars299,,valide,SDN7484U,8,1,,,reference,,,,2,,
+Cars300_0.png,Cars300,Cars26,sara,exclue,,,0,,,proposition,,,,2,Cars26_0.png,proposé hors_latin
+Cars301_0.png,Cars301,Cars8,,valide,G526JHD,7,1,,,reference,,,,2,Cars8_0.png,
+Cars302_0.png,Cars302,Cars302,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars302_1.png,Cars302,Cars302,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars303_0.png,Cars303,Cars78,,valide,KL54A2670,9,1,,,reference,,,,2,Cars78_0.png,
+Cars304_0.png,Cars304,Cars304,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (US)
+Cars305_0.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars305_1.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars305_2.png,Cars305,Cars305,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars306_0.png,Cars306,Cars306,sara,valide,LAWYER,6,1,,,proposition,,,,2,,fantaisie lisible
+Cars307_0.png,Cars307,Cars307,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars308_0.png,Cars308,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,2,Cars123_0.png,
+Cars309_0.png,Cars309,Cars309,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars310_0.png,Cars310,Cars79,sara,exclue,,,0,,,proposition,,,,2,Cars79_0.png,hésitation O/0
+Cars311_0.png,Cars311,Cars311,marwa,valide,TN21AT8349,10,1,,,proposition,,,,2,,
+Cars311_1.png,Cars311,Cars311,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars312_0.png,Cars312,Cars4,,valide,PU18BES,7,1,,,reference,,,,2,Cars4_0.png,
+Cars313_0.png,Cars313,Cars94,marwa,valide,NBEYOND,7,1,,,proposition,,,,2,Cars94_0.png,fantaisie lisible
+Cars314_0.png,Cars314,Cars314,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars315_0.png,Cars315,Cars315,marwa,valide,J98257,7,0,,,proposition,,,,2,,
+Cars316_0.png,Cars316,Cars316,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars316_1.png,Cars316,Cars316,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0 B/8
+Cars317_0.png,Cars317,Cars24,sara,valide,HR26BC5514,10,1,,,proposition,,,,2,Cars24_0.png,
+Cars318_0.png,Cars318,Cars14,sara,valide,ALR486,6,1,,,proposition,,,,2,Cars14_0.png,
+Cars319_0.png,Cars319,Cars319,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars320_0.png,Cars320,Cars99,,valide,KA09MA2662,4,0,,,reference,,,,2,Cars99_0.png,
+Cars321_0.png,Cars321,Cars321,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (inconnu)
+Cars322_0.png,Cars322,Cars322,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars323_0.png,Cars323,Cars73,sara,valide,TN99F2378,9,1,,,proposition,,,,2,Cars73_0.png,
+Cars324_0.png,Cars324,Cars182,,valide,V12LAF,6,1,,,reference,,,,2,Cars182_0.png,
+Cars325_0.png,Cars325,Cars325,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars326_0.png,Cars326,Cars150,sara,exclue,,,0,,,proposition,,,,2,Cars150_0.png,hésitation B/8
+Cars327_0.png,Cars327,Cars1,marwa,valide,PGMN112,7,1,,,proposition,,,,2,Cars1_0.png,
+Cars328_0.png,Cars328,Cars234,,exclue,,,0,,,reference,,,,2,Cars234_0.png,IM4U555 : hésitation I/1
+Cars329_0.png,Cars329,Cars329,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars330_0.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars330_1.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars330_2.png,Cars330,Cars330,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars331_0.png,Cars331,Cars331,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0 B/8
+Cars332_0.png,Cars332,Cars3,marwa,exclue,,,0,,,proposition,,,,2,Cars3_0.png,hésitation I/1
+Cars333_0.png,Cars333,Cars255,sara,valide,MH20EJ0364,10,1,,,proposition,,,,2,Cars255_0.png,
+Cars334_0.png,Cars334,Cars334,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8 O/0
+Cars335_0.png,Cars335,Cars205,sara,exclue,,,0,,,proposition,,,,2,Cars205_0.png,hésitation O/0
+Cars335_1.png,Cars335,Cars205,sara,exclue,,,0,,,proposition,,,,2,Cars205_1.png,proposé pas_une_plaque
+Cars336_0.png,Cars336,Cars150,sara,exclue,,,0,,,proposition,,,,2,Cars150_0.png,hésitation B/8
+Cars338_0.png,Cars338,Cars338,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars339_0.png,Cars339,Cars160,marwa,exclue,,,0,,,proposition,,,,2,Cars160_0.png,proposé pas_une_plaque
+Cars340_0.png,Cars340,Cars340,marwa,valide,VX54FVL,7,1,,,proposition,,,,2,,
+Cars341_0.png,Cars341,Cars246,marwa,exclue,,,0,,,proposition,,,,2,Cars246_0.png,hésitation O/0
+Cars342_0.png,Cars342,Cars32,sara,valide,MANISA,6,1,,,proposition,,,,2,Cars32_0.png,fantaisie lisible
+Cars343_0.png,Cars343,Cars343,sara,valide,SKIPGAS,7,1,,,proposition,,,,2,,fantaisie lisible
+Cars344_0.png,Cars344,Cars344,,exclue,,,0,,,reference,,,,2,,référence hors format officiel connu (SE)
+Cars345_0.png,Cars345,Cars345,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars346_0.png,Cars346,Cars191,marwa,exclue,,,0,,,proposition,,,,2,Cars191_0.png,hésitation O/0
+Cars347_0.png,Cars347,Cars347,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars348_0.png,Cars348,Cars309,sara,exclue,,,0,,,proposition,,,,2,Cars309_0.png,hésitation O/0
+Cars349_0.png,Cars349,Cars349,sara,valide,PY56BXU,7,1,,,proposition,,,,2,,
+Cars350_0.png,Cars350,Cars350,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1 O/0
+Cars351_0.png,Cars351,Cars351,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8 O/0
+Cars352_0.png,Cars352,Cars352,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars352_1.png,Cars352,Cars352,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars353_0.png,Cars353,Cars191,marwa,exclue,,,0,,,proposition,,,,2,Cars191_0.png,hésitation O/0
+Cars354_0.png,Cars354,Cars354,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars355_0.png,Cars355,Cars355,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars356_0.png,Cars356,Cars356,sara,valide,BSMART2,1,0,,,proposition,,,,2,,fantaisie lisible
+Cars357_0.png,Cars357,Cars35,marwa,exclue,,,0,,,proposition,,,,2,Cars35_0.png,hésitation B/8
+Cars358_0.png,Cars358,Cars358,marwa,valide,PZ62FDX,7,1,,,proposition,,,,2,,
+Cars358_1.png,Cars358,Cars358,marwa,exclue,,,0,,,proposition,,,,2,,hésitation : lu FDZ (et FDX sur Cars358_0) : à comparer
+Cars359_0.png,Cars359,Cars359,sara,exclue,,,0,,,proposition,,,,2,,hésitation : petite (44x19 px) ; G ou C à vérifier
+Cars360_0.png,Cars360,Cars360,marwa,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars361_0.png,Cars361,Cars113,marwa,valide,MPEACHW,7,1,,,proposition,,,,2,Cars113_0.png,fantaisie lisible
+Cars363_0.png,Cars363,Cars363,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars364_0.png,Cars364,Cars151,marwa,exclue,,,0,,,proposition,,,,2,Cars151_0.png,hésitation B/8
+Cars365_0.png,Cars365,Cars365,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars366_0.png,Cars366,Cars43,marwa,exclue,,,0,,,proposition,,,,2,Cars43_0.png,hésitation B/8
+Cars367_0.png,Cars367,Cars344,,exclue,,,0,,,reference,,,,2,Cars344_0.png,référence hors format officiel connu (SE)
+Cars368_0.png,Cars368,Cars232,marwa,valide,D13,3,1,,,proposition,,,,2,Cars232_0.png,
+Cars369_0.png,Cars369,Cars167,marwa,valide,15LK10898,9,1,,,proposition,,,,2,Cars167_0.png,
+Cars370_0.png,Cars370,Cars140,,valide,CH01AN0001,10,1,,,reference,,,,2,Cars140_0.png,
+Cars371_0.png,Cars371,Cars371,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars372_0.png,Cars372,Cars372,sara,valide,HR26CE1485,10,1,,,proposition,,,,2,,
+Cars373_0.png,Cars373,Cars373,,valide,TN21BC6225,10,1,,,reference,,,,2,,
+Cars374_0.png,Cars374,Cars374,sara,exclue,,,0,,,proposition,,,,2,,hésitation S/5
+Cars375_0.png,Cars375,Cars375,marwa,exclue,,,0,,,proposition,,,,2,,proposé pas_une_plaque
+Cars376_0.png,Cars376,Cars120,marwa,exclue,,,0,,,proposition,,,,2,Cars120_0.png,hésitation B/8
+Cars377_0.png,Cars377,Cars25,,valide,BYHM136,7,1,,,reference,,,,2,Cars25_0.png,
+Cars378_0.png,Cars378,Cars378,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars379_0.png,Cars379,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,2,Cars46_0.png,
+Cars380_0.png,Cars380,Cars380,marwa,valide,W718AX,6,1,,,proposition,,,,2,,
+Cars381_0.png,Cars381,Cars381,sara,valide,2089563,7,1,,,proposition,,,,2,,
+Cars382_0.png,Cars382,Cars382,,valide,CRAIG,5,1,,,reference,,,,2,,
+Cars383_0.png,Cars383,Cars383,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars385_0.png,Cars385,Cars176,sara,exclue,,,0,,,proposition,,,,2,Cars176_0.png,hésitation O/0
+Cars386_0.png,Cars386,Cars386,,valide,AB44887,7,1,,,reference,,,,2,,
+Cars387_0.png,Cars387,Cars387,,valide,HR26AZ5927,10,1,,,reference,,,,2,,
+Cars388_0.png,Cars388,Cars388,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars389_0.png,Cars389,Cars386,,valide,AB44887,7,1,,,reference,,,,2,Cars386_0.png,
+Cars390_0.png,Cars390,Cars47,marwa,exclue,,,0,,,proposition,,,,2,Cars47_0.png,proposé illisible
+Cars390_1.png,Cars390,Cars47,marwa,exclue,,,0,,,proposition,,,,2,Cars47_1.png,proposé illisible
+Cars391_0.png,Cars391,Cars57,marwa,exclue,,,0,,,proposition,,,,2,Cars57_0.png,hésitation B/8
+Cars392_0.png,Cars392,Cars392,marwa,valide,DZVG49,7,0,,,proposition,,,,2,,
+Cars393_0.png,Cars393,Cars265,,exclue,,,0,,,reference,,,,2,Cars265_0.png,référence hors format officiel connu (inconnu)
+Cars394_0.png,Cars394,Cars394,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars395_0.png,Cars395,Cars262,marwa,exclue,,,0,,,proposition,,,,2,Cars262_0.png,hésitation I/1 B/8
+Cars396_0.png,Cars396,Cars396,marwa,valide,REAP3R,6,1,,,proposition,,,,2,,fantaisie lisible
+Cars397_0.png,Cars397,Cars23,marwa,valide,9214,3,0,,,proposition,,,,2,Cars23_0.png,
+Cars398_0.png,Cars398,Cars61,marwa,valide,MMN306,2,0,,,proposition,,,,2,Cars61_0.png,
+Cars399_0.png,Cars399,Cars33,,valide,OX65AWD,7,1,,,reference,,,,2,Cars33_0.png,
+Cars400_0.png,Cars400,Cars193,marwa,exclue,,,0,,,proposition,,,,2,Cars193_0.png,hésitation B/8
+Cars401_0.png,Cars401,Cars123,,valide,HR26BC5514,10,1,,,reference,,,,2,Cars123_0.png,
+Cars402_0.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,2,Cars305_0.png,proposé illisible
+Cars402_1.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,2,Cars305_1.png,proposé pas_une_plaque
+Cars402_2.png,Cars402,Cars305,marwa,exclue,,,0,,,proposition,,,,2,Cars305_2.png,proposé illisible
+Cars403_0.png,Cars403,Cars403,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars403_1.png,Cars403,Cars403,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars404_0.png,Cars404,Cars404,marwa,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars405_0.png,Cars405,Cars405,sara,exclue,,,0,,,proposition,,,,2,,hésitation : petite (70x32 px) ; EC ou LC à vérifier
+Cars406_0.png,Cars406,Cars133,sara,valide,1268,4,1,,,proposition,,,,2,Cars133_0.png,
+Cars407_0.png,Cars407,Cars407,marwa,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars408_0.png,Cars408,Cars408,sara,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars409_0.png,Cars409,Cars409,marwa,valide,RK977AF,6,0,,,proposition,,,,2,,
+Cars410_0.png,Cars410,Cars410,sara,exclue,,,0,,,proposition,,,,2,,hésitation O/0
+Cars411_0.png,Cars411,Cars411,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1
+Cars412_0.png,Cars412,Cars163,,valide,LR33TEE,7,1,,,reference,,,,2,Cars163_0.png,
+Cars413_0.png,Cars413,Cars295,marwa,exclue,,,0,,,proposition,,,,2,Cars295_0.png,proposé hors_latin
+Cars413_1.png,Cars413,Cars295,marwa,exclue,,,0,,,proposition,,,,2,Cars295_1.png,proposé hors_latin
+Cars414_0.png,Cars414,Cars414,sara,exclue,,,0,,,proposition,,,,2,,fantaisie pas parfaitement lisible
+Cars415_0.png,Cars415,Cars415,marwa,valide,MH12NE8922,0,0,,,proposition,,,,2,,
+Cars416_0.png,Cars416,Cars416,sara,valide,172TMJ,6,1,,,proposition,,,,2,,
+Cars417_0.png,Cars417,Cars80,marwa,valide,BAD231,6,1,,,proposition,,,,2,Cars80_0.png,
+Cars418_0.png,Cars418,Cars33,,valide,OX65AWD,7,1,,,reference,,,,2,Cars33_0.png,
+Cars419_0.png,Cars419,Cars46,,valide,MH14GN9239,6,0,,,reference,,,,2,Cars46_0.png,
+Cars420_0.png,Cars420,Cars343,sara,valide,SKIPGAS,7,1,,,proposition,,,,2,Cars343_0.png,fantaisie lisible
+Cars421_0.png,Cars421,Cars421,marwa,exclue,,,0,,,proposition,,,,2,,proposé illisible
+Cars422_0.png,Cars422,Cars422,sara,valide,MH20EE7596,9,0,,,proposition,,,,2,,
+Cars423_0.png,Cars423,Cars423,marwa,valide,P3RVP,6,0,,,proposition,,,,2,,
+Cars424_0.png,Cars424,Cars219,,valide,KA03MG2784,10,1,,,reference,,,,2,Cars219_0.png,
+Cars425_0.png,Cars425,Cars8,,valide,G526JHD,7,1,,,reference,,,,2,Cars8_0.png,
+Cars426_0.png,Cars426,Cars382,,valide,CRAIG,5,1,,,reference,,,,2,Cars382_0.png,
+Cars427_0.png,Cars427,Cars427,sara,exclue,,,0,,,proposition,,,,2,,hésitation I/1 O/0
+Cars428_0.png,Cars428,Cars3,marwa,exclue,,,0,,,proposition,,,,2,Cars3_0.png,hésitation I/1
+Cars429_0.png,Cars429,Cars429,marwa,exclue,,,0,,,proposition,,,,2,,hésitation I/1 S/5
+Cars430_0.png,Cars430,Cars430,sara,exclue,,,0,,,proposition,,,,2,,hésitation B/8
+Cars431_0.png,Cars431,Cars56,sara,exclue,,,0,,,proposition,,,,2,Cars56_0.png,fantaisie pas parfaitement lisible
+Cars432_0.png,Cars432,Cars152,sara,valide,DL49AK49,8,1,,,proposition,,,,2,Cars152_0.png,
