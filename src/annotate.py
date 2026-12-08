@@ -3,7 +3,8 @@
 Principe : pour chaque plaque recadrée, on affiche la plaque, sa segmentation et les
 caractères découpés numérotés. L'annotatrice tape le texte de la plaque ; si le nombre de
 lettres tapées est égal au nombre de caractères découpés, chaque caractère reçoit
-automatiquement sa lettre, et l'annotatrice valide ou refuse chaque paire (image, lettre).
+automatiquement sa lettre, et l'annotatrice vérifie chaque paire (image, lettre) : un seul
+caractère mal découpé (case décochée) exclut toute la plaque de l'apprentissage.
 
 Lancement (identique sur Mac et Windows, depuis la racine du projet, venv activé) :
     python -m src.annotate --annotateur sara
@@ -136,7 +137,8 @@ def save_annotations(path: Path, rows: dict[str, dict]) -> None:
 def make_row(crop: str, groups: dict, annotateur: str, statut: str, texte: str = "",
              n_seg: int | str = "", refused: list[int] | None = None) -> dict:
     img = crop_image(crop)
-    seg_ok = statut in ("valide", "a_verifier") and texte != "" and n_seg != "" and len(texte) == int(n_seg)
+    seg_ok = (statut in ("valide", "a_verifier") and texte != "" and n_seg != "" and len(texte) == int(n_seg)
+              and not refused)  # un seul caractère mal découpé -> toute la plaque est exclue de l'apprentissage
     return {
         "crop": crop, "image": img, "groupe": groups[img]["group"], "annotateur": annotateur,
         "statut": statut, "texte": texte, "n_segmentes": n_seg, "segmentation_ok": int(seg_ok),
@@ -305,12 +307,19 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
 
     # ---------------- saisie du texte ----------------
     default = row["texte"] if row else ""
+    key = f"txt_{crop}"
+    if key not in st.session_state:
+        st.session_state[key] = default
+
+    def _normalize_field():  # « ab-12 cd » + Entrée -> le champ affiche « AB12CD »
+        st.session_state[key] = normalize_text(st.session_state[key])
+
     if row and row["statut"] == "a_verifier":
         st.info("🔎 Texte pré-rempli depuis la lecture de référence : relisez-le et corrigez-le si besoin.")
     if st.session_state.pop("msg", None):
         st.warning("Texte modifié : vérifiez les paires ci-dessous puis cliquez à nouveau sur Valider.")
-    raw = st.text_input("Texte de la plaque (lettres et chiffres, les espaces et tirets sont ignorés) puis Entrée",
-                        value=default, key=f"txt_{crop}")
+    raw = st.text_input("Texte de la plaque puis Entrée (mis en majuscules ; espaces, tirets et points retirés)",
+                        key=key, on_change=_normalize_field)
     texte = normalize_text(raw)
     can_validate = bool(texte) and is_latin(texte)
     if texte and not is_latin(texte):
@@ -318,12 +327,16 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
                    "utilisez « Hors alphabet latin ».")
     elif texte and len(texte) == n:
         st.success(f"{len(texte)} lettres pour {n} caractères découpés : chaque caractère reçoit sa lettre. "
-                   "Décochez les paires fausses (caractère mal découpé ou lettre incorrecte).")
+                   "Si une lettre est fausse, corrigez le texte. Si un caractère est mal découpé, décochez-le : "
+                   "la plaque entière sera exclue de l'apprentissage.")
         prev_refused = set(map(int, filter(None, row["caracteres_refuses"].split(";")))) if row and row["texte"] == texte else set()
         cols = st.columns(n)
         for i, (col, tile) in enumerate(zip(cols, data["chars"])):
             col.image(tile, width=64)
             col.checkbox(f"**{texte[i]}**", value=i not in prev_refused, key=f"ok_{crop}_{texte}_{i}")
+        if any(not st.session_state.get(f"ok_{crop}_{texte}_{i}", True) for i in range(n)):
+            st.warning("Un caractère est mal découpé : la plaque entière sera exclue de l'apprentissage "
+                       "(le texte est gardé pour l'évaluation finale).")
     elif texte:
         st.warning(f"Le texte a {len(texte)} caractères mais la segmentation en a trouvé {n}. "
                    "Le texte sera gardé (pour l'évaluation finale), mais les caractères de cette plaque "

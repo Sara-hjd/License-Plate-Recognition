@@ -149,7 +149,7 @@ python -m src.annotate --annotateur sara     # ou : --annotateur marwa
 ```
 
 Le navigateur s'ouvre sur http://localhost:8501 (même commande sur Mac et Windows ; `Ctrl+C` dans le terminal pour arrêter).
-Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres correspond aux caractères découpés, vérifiez chaque paire (caractère, lettre) puis cliquez sur **Valider**.
+Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres correspond aux caractères découpés, vérifiez chaque paire (caractère, lettre) puis cliquez sur **Valider**. Suivez les [règles d'annotation](#règles-dannotation) ci-dessous.
 
 - Chacune a sa moitié des plaques et son fichier `annotations/plates_<annotateur>.csv`, sauvegardé après chaque plaque. L'outil reprend là où on s'est arrêtée.
 - Une seule copie par groupe d'images identiques est proposée : le texte est recopié sur les autres copies à la fusion.
@@ -159,6 +159,19 @@ Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres corr
 ```bash
 python -m src.merge_annotations             # -> annotations/plates_annotations.csv
 ```
+
+### Règles d'annotation
+
+À appliquer de la même façon par les deux annotatrices.
+
+1. **Texte : uniquement des lettres et des chiffres, en majuscules, sans espaces, tirets ni points.** On tape le numéro d'immatriculation dans l'ordre de lecture (ligne du haut puis ligne du bas, de gauche à droite), sans les mentions décoratives (nom de l'État, du pays, du garage). L'outil fait la conversion tout seul au moment où l'on appuie sur `Entrée` : `ab-12 cd` devient `AB12CD`.
+2. **O/0, I/1, B/8, S/5 : se fier à la forme et au format du pays.** Exemples de formats :
+   - Inde : 2 lettres (État) + 2 chiffres (district) + 1 à 3 lettres + 4 chiffres, par ex. `KL01CA2555` ;
+   - Royaume-Uni : 2 lettres + 2 chiffres + 3 lettres, par ex. `PU18BES`.
+
+   Ainsi, dans `KL01CA2555`, la 3e position est forcément un chiffre : c'est un `0`, pas un `O`. **Si la forme et le format ne suffisent pas à trancher, marquer la plaque « Illisible ».**
+3. **Refuser la plaque si un caractère est mal découpé, même si le compte est juste.** Exemples : deux lettres collées dans une même case, une lettre coupée en deux, un morceau de décor pris pour un caractère. Il suffit de décocher la case de ce caractère : **toute la plaque** est alors exclue de l'apprentissage. Son texte est gardé pour l'évaluation finale. Si c'est la lettre tapée qui est fausse (et non le découpage), corriger le texte au lieu de décocher.
+4. **Relire toutes les plaques « à vérifier »** (filtre « À vérifier » dans la barre latérale). Ce sont les 43 plaques de la référence, pré-remplies : elles ne sont pas prises en compte tant qu'on ne les a pas validées (ou marquées autrement).
 
 ### Choix de conception
 

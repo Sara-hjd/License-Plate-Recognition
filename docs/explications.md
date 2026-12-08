@@ -487,7 +487,7 @@ Les caractères d'une même image (et de ses copies) devront rester **ensemble**
 
 Pour entraîner K-NN et SVM (étape 3), il faut des **exemples étiquetés** : des images de caractères avec la lettre qu'elles représentent (« cette image est un K »). Le dataset Kaggle ne les fournit pas : il donne seulement la position des plaques. On les fabrique donc nous-mêmes, avec un outil qui fait le travail répétitif à notre place.
 
-Le principe tient en une phrase : **on tape le texte de la plaque une seule fois, et l'outil donne à chaque caractère découpé sa lettre.** Si la segmentation a trouvé 10 caractères et qu'on tape « KL01CA2555 » (10 lettres), alors le caractère n° 0 reçoit « K », le n° 1 reçoit « L », etc. On vérifie d'un coup d'œil chaque paire (image, lettre) et on décoche celles qui sont fausses.
+Le principe tient en une phrase : **on tape le texte de la plaque une seule fois, et l'outil donne à chaque caractère découpé sa lettre.** Si la segmentation a trouvé 10 caractères et qu'on tape « KL01CA2555 » (10 lettres), alors le caractère n° 0 reçoit « K », le n° 1 reçoit « L », etc. On vérifie d'un coup d'œil chaque paire (image, lettre) : si un caractère est mal découpé, on décoche sa case, et toute la plaque est écartée de l'apprentissage.
 
 Gain de temps : taper 7 lettres et vérifier 7 paires prend environ 10 secondes par plaque, contre 7 étiquettes à saisir une par une.
 
@@ -523,7 +523,7 @@ De haut en bas :
 1. **Le titre** : nom de la plaque, position (1 / 159) et statut. Juste dessous, les **copies identiques** de cette photo (voir plus bas).
 2. **La plaque** avec les caractères trouvés encadrés en rouge et numérotés de 0 à 9 dans l'ordre de lecture ; à droite, **l'image binaire** (caractères en blanc), pour comprendre ce que la segmentation a « vu ».
 3. **Les caractères découpés**, un par case, numérotés.
-4. **La zone de texte** où l'on tape le texte de la plaque, puis `Entrée`. Les espaces, tirets et points sont ignorés : « KL-01 CA 2555 » devient « KL01CA2555 ». Les minuscules sont mises en majuscules.
+4. **La zone de texte** où l'on tape le texte de la plaque, puis `Entrée`. Au moment où l'on appuie sur `Entrée`, l'outil **réécrit le champ** : il met tout en majuscules et retire les espaces, tirets et points. « ab-12 cd » devient « AB12CD ». C'est ce texte nettoyé qui est comparé au nombre de caractères découpés : on voit donc exactement ce qui sera enregistré.
 5. **Les paires (caractère, lettre)**, avec une case cochée par paire. Elles n'apparaissent que si le nombre de lettres tapées est égal au nombre de caractères découpés.
 6. **Les boutons d'action**.
 
@@ -533,7 +533,7 @@ De haut en bas :
 |---|---|---|---|
 | Cars8 | 7 caractères | G526JHD (7) | 7 paires affichées (capture ci-dessous). On vérifie, on valide : **7 caractères étiquetés**. |
 | Cars6 | 7 caractères (dont l'oiseau du décor) | 802.11N → 80211N (6) | 6 ≠ 7 : un avertissement orange. Le texte est gardé, mais **aucun caractère** de cette plaque ne sert à l'apprentissage. |
-| Cars0 | 10 caractères | KL01CA2555 (10) | 10 paires ; si le n° 2 est mal découpé, on le **décoche** : 9 caractères étiquetés, le n° 2 est écarté. |
+| Cars0 | 10 caractères | KL01CA2555 (10) | 10 paires. Si le n° 2 est mal découpé, on le **décoche** : la plaque est validée (texte gardé), mais **aucun** de ses caractères ne sert à l'apprentissage. |
 
 ![Les paires caractère / lettre](images/annotation/annot_04_cars8_paires.png)
 
@@ -541,7 +541,19 @@ De haut en bas :
 
 **Pourquoi refuser plutôt que corriger quand les nombres ne correspondent pas ?** Si la segmentation a trouvé 7 morceaux pour 6 lettres, on ne sait pas quel morceau est en trop. Deviner, c'est risquer de donner la mauvaise lettre à une image, et un K-NN apprend ses erreurs aussi bien que le reste. Mieux vaut **moins d'exemples, mais justes**. Le texte de la plaque reste utile : à l'étape 4, il servira à mesurer si la chaîne complète lit correctement la plaque.
 
-**Pourquoi décocher une paire ?** Deux raisons : le caractère est mal découpé (deux lettres collées, une lettre coupée en deux), ou bien l'ordre est faux, si bien que la lettre ne correspond pas à l'image. La paire décochée est notée dans la colonne `caracteres_refuses` et ne sera pas utilisée.
+**Quand décocher une case ?** Quand le caractère est **mal découpé** : deux lettres collées, une lettre coupée en deux, un morceau de décor, ou un ordre faux qui fait que la lettre ne correspond plus à l'image. Si c'est seulement la lettre tapée qui est fausse, on **corrige le texte** au lieu de décocher.
+
+**Pourquoi exclure toute la plaque pour un seul caractère ?** Quand le compte est juste mais qu'un caractère est mal découpé, c'est souvent que **deux erreurs se compensent**. Exemple : un « M » coupé en deux morceaux (+1) et un « 2 » collé au « 7 » (-1). On a bien 7 morceaux pour 7 lettres, mais à partir du « M », chaque morceau reçoit une lettre qui ne lui correspond pas. On ne peut pas savoir à l'œil quelles autres paires sont touchées : il est plus sûr d'écarter toute la plaque. Ses numéros de cases décochées restent notés dans la colonne `caracteres_refuses`, pour garder une trace.
+
+### Les règles d'annotation
+
+Comme nous sommes deux à annoter, il faut des **règles communes**. Sinon, l'une écrirait « KL-01 » et l'autre « KL01 », ou l'une lirait un « O » là où l'autre lit un « 0 », et K-NN apprendrait les deux à la fois. Les règles complètes sont dans le README (section « Règles d'annotation »). En résumé :
+1. seulement des lettres et chiffres en majuscules, sans espaces, tirets ni points (l'outil s'en charge) ;
+2. pour O/0, I/1, B/8, S/5 : se fier à la forme et au **format du pays**. En Inde, `KL01CA2555` = 2 lettres + 2 chiffres + lettres + 4 chiffres, donc la 3e position est un chiffre (`0`, pas `O`). S'il reste un doute : « Illisible » ;
+3. un caractère mal découpé, même si le compte est juste : on décoche sa case, et **toute la plaque** sort de l'apprentissage ;
+4. relire toutes les plaques « à vérifier ».
+
+**Pourquoi « Illisible » plutôt que deviner ?** Une étiquette fausse est pire qu'une étiquette manquante. Avec K-NN, un « O » étiqueté « 0 » dans la base d'entraînement fera répondre « 0 » à chaque fois qu'un « O » lui ressemblera.
 
 ### Les boutons et les statuts
 
@@ -585,8 +597,8 @@ Une sécurité : si l'on modifie le texte **sans appuyer sur Entrée** puis qu'o
 | `statut` | valide | Voir le tableau des statuts |
 | `texte` | KL01CA2555 | Le texte de la plaque, normalisé |
 | `n_segmentes` | 10 | Nombre de caractères découpés par la segmentation |
-| `segmentation_ok` | 1 | 1 si `len(texte) == n_segmentes` (les caractères sont utilisables), sinon 0 |
-| `caracteres_refuses` | 2;7 | Numéros des paires décochées (vide si aucune) |
+| `segmentation_ok` | 1 | 1 si `len(texte) == n_segmentes` **et** aucune case décochée (les caractères sont utilisables), sinon 0 |
+| `caracteres_refuses` | 2;7 | Numéros des cases décochées (vide si aucune) ; une seule suffit pour exclure la plaque |
 | `modifie_le` | 2026-12-04T03:07:12 | Date de la dernière modification (sert à la fusion) |
 
 ### La fusion

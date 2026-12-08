@@ -60,7 +60,7 @@ def merge(paths: list[Path] | None = None, out: Path = MERGED_CSV, plates_dir: P
 
     originals = [r for r in merged.values() if not r["copie_de"]]
     usable = [r for r in originals if r["statut"] == "valide" and r["segmentation_ok"] == "1"]
-    n_chars = sum(int(r["n_segmentes"]) - len([x for x in r["caracteres_refuses"].split(";") if x]) for r in usable)
+    n_chars = sum(int(r["n_segmentes"]) for r in usable)  # segmentation_ok = 1 : aucun caractère refusé
     summary = {
         "plaques_annotees": len(originals),
         "copies_propagees": len(copies),
