@@ -578,6 +578,45 @@ On a ajouté « Pas une plaque » aux options demandées : le détecteur fait pa
 - **Un fichier chacune** : `annotations/plates_sara.csv` et `annotations/plates_marwa.csv`. Comme chacune modifie seulement son propre fichier, git ne verra **jamais de conflit** entre nos deux travaux.
 - **Les 43 plaques déjà lues** (`annotations/plates_reference_sample.csv`) sont pré-remplies avec le statut **« à vérifier »** : 24 chez Sara, 19 chez Marwa. Leur texte est déjà tapé, mais il faut le relire : une plaque « à vérifier » n'est pas considérée comme terminée. Il suffit de vérifier les paires et de cliquer sur Valider.
 
+### Le pré-remplissage de toutes les plaques (propositions de lecture)
+
+Pour gagner du temps, **toutes les plaques** de nos deux listes ont été lues une première fois à l'œil, en plus des 43 plaques de référence. Les 289 propositions sont dans `annotations/plates_proposals.csv`, avec 6 colonnes :
+
+| Colonne | Exemple | Sens |
+|---|---|---|
+| `crop` | Cars53_0.png | la plaque |
+| `annotateur` | sara | dans quelle liste elle se trouve |
+| `texte` | CH10OSE | le texte proposé (vide si la plaque est proposée illisible, hors latin ou « pas une plaque ») |
+| `proposition` | fantaisie | le **statut proposé**, vide si c'est une plaque ordinaire |
+| `doute` | O/0 I/1 | les paires de caractères qui se ressemblent et qu'il faut vérifier |
+| `note` | format UK -> CH10… | l'explication (format du pays, taille de l'image, élément décoratif…) |
+
+**Rien n'est validé automatiquement.** Au lancement, l'outil ajoute chaque proposition dans votre fichier avec le statut **« à vérifier »**, et seulement pour les plaques qui n'y sont pas encore : un travail déjà fait n'est jamais écrasé. C'est vous qui validez.
+
+À l'écran, une plaque pré-remplie affiche :
+- un cadre bleu « Proposition à vérifier : 🌫️ illisible — trop petite (30x18 px) » quand un statut est proposé. Si vous êtes d'accord, il suffit de cliquer sur le bouton correspondant ;
+- un cadre bleu « Texte pré-rempli… » quand un texte est proposé ;
+- un cadre orange « ⚠️ Hésitation : O/0 » quand certains caractères sont ambigus.
+
+Le filtre **« Hésitations »** (barre latérale) ne montre que les plaques avec un doute : c'est par elles qu'il faut commencer.
+
+Résultat de la lecture (289 plaques) :
+
+| Proposition | Sara | Marwa | Total |
+|---|---|---|---|
+| Texte lu (plaque ordinaire) | 73 | 74 | 147 |
+| Illisible | 27 | 36 | 63 |
+| Fantaisie | 24 | 26 | 50 |
+| Pas une plaque | 8 | 11 | 19 |
+| Hors alphabet latin | 3 | 7 | 10 |
+| **dont plaques avec une hésitation** | 45 | 58 | 103 |
+
+**Deux sortes d'hésitations.** La plupart sont des « doutes de routine » : la forme est ambiguë, mais le format du pays tranche. Exemple : dans `KA04MG3921`, la 3e position est un numéro de district, donc un `0`. D'autres sont de **vraies hésitations** : la forme et le format se contredisent (`CHIO OSE` ou `CH10 OSE` ?), ou l'image est trop floue pour trancher. Ce sont celles-là à regarder en priorité.
+
+**Pourquoi tant de plaques « illisibles » (63) ?** Beaucoup de plaques détectées font moins de 30 px de haut dans la photo (par ex. 23x13 px) : on ne distingue plus les caractères, même agrandis. Mieux vaut les écarter que deviner.
+
+**Pourquoi « fantaisie » pour les mots personnalisés ?** Aux États-Unis, beaucoup de plaques portent un mot choisi par le propriétaire (`NOTACOP`, `LAMBO`). Ce sont de vraies lettres latines, mais la plaque ne suit aucun format, donc la règle « forme + format du pays » ne peut pas trancher les O/0 ou I/1. Si vous jugez qu'un mot personnalisé est parfaitement lisible, vous pouvez le **valider** au lieu de le marquer fantaisie : ses caractères serviront alors à l'apprentissage.
+
 ### Sauvegarde et reprise
 
 - Le fichier CSV est réécrit **après chaque clic** sur un bouton d'action. L'écriture est « atomique » : on écrit d'abord un fichier temporaire, puis on le renomme. Ainsi, même si l'ordinateur s'éteint au mauvais moment, on a soit l'ancienne version complète, soit la nouvelle, jamais un fichier à moitié écrit.
@@ -638,3 +677,142 @@ Après ces 5 plaques, la barre latérale indique « 5 / 159 plaques traitées »
 - **Le nombre qui compte** : les caractères étiquetés, affichés par la fusion. Avec environ 330 plaques et une segmentation exacte pour 7 plaques sur 10 environ, on peut espérer de l'ordre de **1 000 à 1 500 caractères** étiquetés (estimation : 332 plaques × environ 60 % utilisables × environ 7 caractères).
 - **Vérifier l'équilibre des classes** : certaines lettres (Q, O, I, Z…) sont rares sur les plaques. Si une classe a moins de 10 exemples, K-NN et SVM la reconnaîtront mal. On regardera la répartition à l'étape 3.
 - **Les plaques avec `segmentation_ok = 0`** ne sont pas perdues : leur texte servira à évaluer la chaîne complète à l'étape 4.
+
+---
+
+## Étape 3 — Reconnaître chaque caractère : K-NN et SVM
+
+### Ce que fait l'étape
+
+À ce stade, on sait découper une plaque en petites images de caractères. Il reste à dire **quelle lettre ou quel chiffre** chaque petite image représente : c'est un problème de **classification** à 36 classes (0-9 et A-Z).
+
+On apprend cela à partir d'exemples étiquetés (les caractères de nos plaques annotées), en comparant :
+- deux façons de **décrire** un caractère par des nombres : les **pixels bruts** et **HOG** ;
+- deux **classifieurs** : **K-NN** et **SVM**.
+
+Soit 4 combinaisons, toutes réglées et évaluées de la même façon.
+
+Trois scripts :
+
+```bash
+python -m src.build_char_dataset     # 1. fusion des annotations -> dataset de caractères 20x20
+python -m src.train_classifier       # 2. K-NN / SVM x pixels / HOG, réglage, évaluation, sauvegarde
+python -m src.features --figure      # figure explicative de HOG (docs/images/hog_example.png)
+```
+
+> **Statut actuel :** l'annotation n'est pas finie. Le code a été testé de bout en bout sur les **43 plaques de référence seulement** (`--source reference`). Avec si peu de données, les scores obtenus **ne veulent rien dire** : ils servent uniquement à vérifier que tout s'exécute. Les vrais résultats seront ajoutés après l'annotation.
+
+### 3.1 Construire le dataset de caractères
+
+**Quelles plaques ?** Celles au statut « valide » avec `segmentation_ok = 1` : autant de lettres que de caractères découpés, et aucune case décochée. Le i-ème caractère reçoit la i-ème lettre. Les **copies** d'une photo sont ignorées : ce sont exactement les mêmes pixels, elles n'apprendraient rien de plus.
+
+**Une vérification de sécurité.** Chaque plaque est re-segmentée au moment de construire le dataset. Si le nombre de caractères a changé depuis l'annotation (par exemple parce qu'on a modifié la segmentation entre-temps), la plaque est écartée et signalée. Sans cela, les lettres pourraient se décaler.
+
+**Normalisation à 20x20 en gardant les proportions.** Un classifieur veut des entrées **toutes de la même taille**. Pour chaque caractère :
+1. on le recadre au plus près de ses pixels blancs ;
+2. on le pose au centre d'un **carré noir** (avec 10 % de marge) ;
+3. on réduit ce carré en 20x20.
+
+Exemple chiffré : un « 1 » découpé fait 100 px de haut et 25 px de large. Le carré fait 100 × 1,2 = 120 px de côté, et le « 1 » est posé au milieu. Réduit en 20x20, le « 1 » fait environ 17 px de haut et 4 px de large : il **reste fin**. Si on l'avait étiré directement en 20x20, il serait devenu un pavé blanc de 20x20, impossible à distinguer d'un « 0 » rempli ou d'un « 8 » épais.
+
+**Pourquoi 20x20 plutôt que 28x28 ?** On a mesuré la taille des caractères **dans les photos d'origine** (avant agrandissement) : **14 px de haut en médiane**, et 72 % font moins de 20 px. En 20x20, on garde donc déjà toute l'information réelle ; passer à 28x28 ne ferait qu'ajouter des pixels **inventés** par l'agrandissement, avec presque 2 fois plus de dimensions (784 contre 400), ce qui ralentit K-NN. L'option `--size 28` existe si on veut le vérifier.
+
+**Découpage train / test par groupes de photos.** On reprend le découpage du détecteur (`annotations/image_groups.csv`) : les photos de « train » donnent les caractères d'entraînement, celles de « val » donnent les caractères de **test**. Deux raisons :
+- **pas de fuite** : tous les caractères d'une photo, et de ses copies, sont du même côté (voir la section « fuite de données ») ;
+- **cohérence pour l'étape 4** : les photos de test n'ont été vues ni par YOLO ni par le classifieur, donc on pourra mesurer la chaîne complète sur des photos vraiment nouvelles.
+
+Le script vérifie qu'aucun groupe n'est à cheval (`groupes à cheval : 0`).
+
+**Répartition des classes et classes rares.** Le script affiche le nombre de caractères par classe (train / test) et produit `outputs/char_dataset_<source>_classes.png`. Une classe avec **moins de 10 exemples d'entraînement** est dite « rare » : K-NN et SVM la reconnaîtront mal. Sur les plaques, certaines lettres sont rares (Q, O, I, Z…), et les chiffres sont beaucoup plus fréquents que les lettres. On regardera cette répartition sur les **vraies** annotations avant de décider d'une solution (augmentation de données, caractères synthétiques ou regroupement de classes).
+
+### 3.2 Première description : les pixels bruts
+
+C'est la façon la plus simple de transformer une image en nombres : on **aligne les 400 pixels** (20 lignes de 20) en une seule liste, et on divise par 255 pour que chaque valeur soit entre 0 (noir) et 1 (blanc).
+
+Deux caractères se ressemblent si leurs listes se ressemblent, case par case. **Le problème** : un « 7 » décalé d'un seul pixel vers la droite a ses pixels blancs dans des cases différentes. Pour les pixels bruts, c'est presque un autre caractère, alors que pour nous c'est le même.
+
+### 3.3 Deuxième description : HOG (histogrammes de gradients orientés)
+
+![HOG sur trois caractères](images/hog_example.png)
+
+HOG signifie *Histogram of Oriented Gradients*. L'idée : au lieu de regarder **où** sont les pixels blancs, on regarde **dans quelles directions vont les bords**, zone par zone.
+
+1. **Le gradient** (colonne du milieu) : en chaque pixel, on mesure dans quelle direction l'image passe du sombre au clair, et à quel point. Sur le bord gauche d'un trait vertical, le gradient pointe vers la droite. Sur le haut du « 7 », il pointe vers le haut ou vers le bas.
+2. **Les cellules** (grille orange) : on coupe l'image 20x20 en 4x4 = 16 **cellules** de 5x5 pixels.
+3. **L'histogramme** (colonne de droite) : dans chaque cellule, on range les 25 gradients dans **9 cases d'orientation** de 20° chacune (0-20°, 20-40°, … 160-180°). Chaque pixel ajoute sa force de gradient à la case de son orientation. Exemple : un pixel dont le gradient vaut 0,8 et pointe à 5° ajoute 0,8 à la case « 0-20° ». Sur la figure, chaque cellule montre ses 9 cases sous forme de traits : un **trait long = un bord fréquent dans cette direction**. On reconnaît le trait horizontal en haut du « 7 », puis sa diagonale ; les deux montants verticaux du « A » ; les bords horizontaux et verticaux du « 0 ».
+4. **La normalisation par blocs** : on regroupe les cellules par **blocs de 2x2**, et on divise les 36 valeurs du bloc par leur « longueur » totale. Ainsi, un caractère pâle et un caractère très contrasté donnent les mêmes valeurs. Il y a 3x3 = 9 positions de bloc (les blocs se chevauchent), d'où **9 blocs × 4 cellules × 9 orientations = 324 nombres**.
+
+**Pourquoi HOG peut faire mieux que les pixels :**
+- un décalage d'un pixel change peu l'histogramme d'une cellule de 5x5 : HOG est **tolérant aux petits décalages** ;
+- un trait plus épais ou plus fin garde les **mêmes directions de bords** ;
+- la normalisation par blocs le rend **insensible au contraste**.
+
+### 3.4 Premier classifieur : K-NN (les k plus proches voisins)
+
+**Principe :** pour reconnaître un nouveau caractère, on cherche dans la base d'entraînement les **k caractères les plus ressemblants**, et on leur fait voter.
+
+Exemple chiffré avec k = 3 : les 3 voisins les plus proches d'un caractère inconnu sont un « 8 » (distance 2,1), un « B » (distance 2,4) et un « 8 » (distance 2,6). Le vote donne 2 voix pour « 8 » contre 1 pour « B » : la réponse est **« 8 »**.
+
+La « distance » est la distance euclidienne entre les deux listes de nombres : on fait la différence case par case, on met au carré, on additionne, puis on prend la racine.
+
+**Hyperparamètres réglés** (un hyperparamètre est un réglage choisi *avant* l'apprentissage, et non appris à partir des données) :
+- **k** (1, 3, 5, 7, 9) : le nombre de voisins qui votent. Avec k = 1, on copie la réponse du voisin le plus proche : c'est très sensible à une erreur d'étiquette. Avec un grand k, le vote est plus stable, mais une classe rare (3 exemples) se fait écraser par les classes fréquentes ;
+- **weights** : `uniform` donne une voix à chaque voisin ; `distance` donne plus de poids aux voisins proches (poids = 1 / distance). Dans l'exemple, le « 8 » à 2,1 pèserait 0,48 et le « B » à 2,4 pèserait 0,42.
+
+K-NN n'a **rien à apprendre** : il garde toute la base en mémoire, et tout le calcul se fait au moment de la prédiction.
+
+### 3.5 Deuxième classifieur : SVM (machine à vecteurs de support)
+
+**Principe, avec 2 classes :** imaginez les caractères comme des points dans un espace (un axe par nombre de la description). La SVM cherche la **frontière** qui sépare les « 8 » des « B » en laissant **la plus grande marge possible** de chaque côté. Les points les plus proches de la frontière, ceux qui la « soutiennent », sont les **vecteurs de support**. Avec 36 classes, scikit-learn entraîne une SVM par paire de classes (« 8 contre B », « 8 contre 3»…) et fait voter toutes ces SVM.
+
+**Hyperparamètres réglés :**
+- **le noyau** :
+  - `linear` : la frontière est une droite (un plan en grande dimension) ;
+  - `rbf` (gaussien) : la frontière peut **se courber** autour des groupes de points. Utile si, par exemple, les « 1 » fins et les « 1 » avec empattement forment deux petits groupes séparés.
+- **C** (0,01 à 100) : le prix d'une erreur sur les données d'entraînement.
+  - Petit C : on accepte quelques erreurs pour garder une marge large, et le modèle généralise mieux s'il y a du bruit (des étiquettes fausses, des caractères mal découpés).
+  - Grand C : la frontière se tord pour classer juste chaque exemple d'entraînement, avec un risque de **sur-apprentissage** (apprendre le bruit par cœur).
+- **gamma** (noyau rbf seulement) : le **rayon d'influence** de chaque exemple.
+  - Petit gamma : chaque exemple influence une large zone, et les frontières sont douces.
+  - Grand gamma : chaque exemple n'influence que son voisinage immédiat, et les frontières deviennent tortueuses, jusqu'à entourer chaque point (sur-apprentissage).
+  - `scale` est une valeur automatique : 1 / (nombre de dimensions × variance des données).
+
+**Mise à l'échelle.** Pour la SVM, chaque dimension est d'abord centrée et réduite (`StandardScaler` : moyenne 0, écart-type 1), car C et gamma dépendent de l'échelle des nombres. K-NN n'en a pas besoin ici : les pixels sont déjà entre 0 et 1, et HOG est déjà normalisé par blocs.
+
+### 3.6 Régler sans tricher : GridSearchCV et validation croisée par groupes
+
+**Le problème.** Pour choisir k, C ou gamma, il faut essayer plusieurs valeurs et garder la meilleure. Mais si on les compare sur le **test**, on choisit la valeur qui marche le mieux *sur ces images-là* : le test n'est plus une surprise, et son score devient trop optimiste. Le test doit rester **intact jusqu'au bout**.
+
+**La validation croisée (5 plis).** On découpe le **train seul** en 5 parts. Chaque valeur d'hyperparamètre est essayée 5 fois : on apprend sur 4 parts et on mesure sur la 5e, en changeant à chaque fois la part mise de côté. Le score retenu est la **moyenne des 5 mesures**.
+
+**GridSearchCV** fait cela automatiquement pour **toutes les combinaisons** d'une grille :
+- **K-NN :** 5 valeurs de k × 2 pondérations = 10 combinaisons, donc 50 apprentissages ;
+- **SVM :** 4 combinaisons linéaires (4 valeurs de C) + 15 combinaisons rbf (3 valeurs de C × 5 valeurs de gamma) = 19 combinaisons, donc 95 apprentissages.
+
+**Pourquoi « par groupes » (GroupKFold) ?** Sur la plaque `KL01CA2555`, il y a **trois « 5 »** : même police, même éclairage, même flou. Si un « 5 » est dans les 4 parts d'apprentissage et un autre dans la part de mesure, le modèle reconnaît un quasi-jumeau : la mesure est trop facile. C'est la même fuite que pour YOLO, mais à l'échelle des caractères. **GroupKFold** met tous les caractères d'une même photo (et de ses copies) **dans la même part**. Chaque mesure se fait donc sur des photos que le modèle n'a pas vues pendant cet essai.
+
+### 3.7 Choisir le meilleur modèle, puis l'évaluer
+
+1. Pour chacune des 4 combinaisons, GridSearchCV garde ses meilleurs hyperparamètres (meilleure moyenne en validation croisée).
+2. Le **meilleur des 4** est choisi sur ce score de validation croisée, **jamais sur le test**.
+3. On mesure les 4 combinaisons sur le **test**. L'**accuracy** est la part de caractères bien reconnus : 180 bons sur 200 donnent 0,90.
+4. Le meilleur modèle est sauvegardé avec `joblib` dans `models/char_classifier.joblib`. Le fichier contient le modèle (mise à l'échelle comprise), le type de description (pixels ou HOG), la taille 20x20 et les réglages HOG : l'étape 4 aura tout ce qu'il faut pour décrire un nouveau caractère exactement de la même façon.
+
+### 3.8 Comment lire les résultats
+
+- **Le tableau** (`outputs/classifier_<source>_results.md`) donne, pour les 4 combinaisons : le nombre de dimensions, l'accuracy en validation croisée (± son écart-type d'un pli à l'autre), l'accuracy sur le test et les meilleurs hyperparamètres.
+  - Un **grand écart-type** (par ex. ± 0,09) veut dire que le score dépend beaucoup des photos du pli : il faut plus de données avant de comparer finement.
+  - Si l'accuracy test est **nettement plus basse** que celle de la validation croisée, le modèle s'est trop adapté aux photos d'entraînement.
+- **La matrice de confusion** (`..._confusion.png`) : une ligne par vraie classe, une colonne par classe prédite. La **diagonale** compte les bonnes réponses ; une case **hors diagonale**, par exemple ligne « 8 », colonne « B », compte les « 8 » pris pour des « B ».
+- **Les paires les plus confondues** (`..._confused_pairs.json`) et **la galerie d'erreurs** (`..._errors.png`) montrent les caractères mal reconnus, avec le nom de leur plaque. On s'attend à retrouver les paires difficiles des règles d'annotation (O/0, I/1, B/8, S/5), ce qui confirmera qu'il faut s'aider du **format de la plaque** à l'étape 4.
+- **La galerie d'exemples** (`outputs/char_dataset_<source>_samples.png`) permet de repérer des étiquettes fausses : un « M » coupé en deux étiqueté « M », par exemple, signale une plaque qu'il aurait fallu refuser.
+
+### 3.9 Ce qui a été vérifié sur les données de référence
+
+Sur les 43 plaques de référence :
+- 31 plaques gardées (12 écartées, car leur nombre de caractères découpés ne correspond pas à leur texte) ;
+- 242 caractères : 206 en train (27 photos) et 36 en test (4 photos), et aucun groupe à cheval ;
+- les 4 combinaisons s'entraînent avec GridSearchCV + GroupKFold à 5 plis, en quelques secondes ;
+- le tableau, la matrice de confusion, les paires confondues, la galerie d'erreurs et le modèle sauvegardé sont bien produits.
+
+**Aucune conclusion n'est à tirer des scores obtenus** : 36 caractères de test venant de 4 photos, et 29 classes sur 36 avec moins de 10 exemples, c'est beaucoup trop peu. La comparaison K-NN / SVM et pixels / HOG se fera sur les vraies annotations.

@@ -25,7 +25,12 @@ Sauvegarde : après chaque plaque, dans annotations/plates_<annotateur>.csv. À 
 l'outil reprend à la première plaque non traitée.
 
 Statuts : valide | a_verifier | passe | illisible | fantaisie | hors_latin | pas_une_plaque
-    - a_verifier : pré-rempli depuis annotations/plates_reference_sample.csv, à relire ;
+    - a_verifier : pré-rempli, à relire. Deux sources :
+        * annotations/plates_reference_sample.csv (43 plaques lues à la main, source = reference) ;
+        * annotations/plates_proposals.csv (lecture visuelle de toutes les autres plaques,
+          source = proposition) : texte proposé, statut proposé (illisible, fantaisie...),
+          hésitations (O/0, I/1, B/8, S/5) et remarque. Rien n'est validé tant qu'une
+          annotatrice n'a pas cliqué sur un bouton.
     - illisible, fantaisie, hors_latin, pas_une_plaque : plaque exclue de l'apprentissage.
 """
 
@@ -52,10 +57,11 @@ from src.paths import DATA_DIR  # noqa: E402
 from src.segment_chars import REFERENCE_CSV, segment_plate  # noqa: E402
 
 ANNOT_DIR = ROOT / "annotations"
+PROPOSALS_CSV = ANNOT_DIR / "plates_proposals.csv"
 PLATES_DIR = DATA_DIR / "plates" / "all"
 ANNOTATEURS = ("sara", "marwa")
 FIELDS = ["crop", "image", "groupe", "annotateur", "statut", "texte", "n_segmentes",
-          "segmentation_ok", "caracteres_refuses", "modifie_le"]
+          "segmentation_ok", "caracteres_refuses", "modifie_le", "source", "proposition", "doute", "note"]
 STATUTS = {
     "valide": "✅ validée",
     "a_verifier": "🔎 à vérifier",
@@ -118,8 +124,8 @@ def csv_path(annotateur: str, out_dir: Path = ANNOT_DIR) -> Path:
 def load_annotations(path: Path) -> dict[str, dict]:
     if not path.exists():
         return {}
-    with open(path, newline="", encoding="utf-8") as f:
-        return {r["crop"]: r for r in csv.DictReader(f)}
+    with open(path, newline="", encoding="utf-8") as f:  # colonnes absentes (ancien fichier) -> ""
+        return {r["crop"]: {k: r.get(k) or "" for k in FIELDS} for r in csv.DictReader(f)}
 
 
 def save_annotations(path: Path, rows: dict[str, dict]) -> None:
@@ -135,7 +141,8 @@ def save_annotations(path: Path, rows: dict[str, dict]) -> None:
 
 
 def make_row(crop: str, groups: dict, annotateur: str, statut: str, texte: str = "",
-             n_seg: int | str = "", refused: list[int] | None = None) -> dict:
+             n_seg: int | str = "", refused: list[int] | None = None, source: str = "",
+             proposition: str = "", doute: str = "", note: str = "") -> dict:
     img = crop_image(crop)
     seg_ok = (statut in ("valide", "a_verifier") and texte != "" and n_seg != "" and len(texte) == int(n_seg)
               and not refused)  # un seul caractère mal découpé -> toute la plaque est exclue de l'apprentissage
@@ -144,6 +151,7 @@ def make_row(crop: str, groups: dict, annotateur: str, statut: str, texte: str =
         "statut": statut, "texte": texte, "n_segmentes": n_seg, "segmentation_ok": int(seg_ok),
         "caracteres_refuses": ";".join(map(str, refused or [])),
         "modifie_le": dt.datetime.now().isoformat(timespec="seconds"),
+        "source": source, "proposition": proposition, "doute": doute, "note": note,
     }
 
 
@@ -160,7 +168,30 @@ def prefill_reference(annotateur: str, crops: list[str], groups: dict, rows: dic
             rep_crop = f"{groups[img]['group']}_{k}.png"  # la copie annotée est celle du représentant
             if rep_crop in mine and rep_crop not in rows:
                 n_seg = len(segment_plate(cv2.imread(str(PLATES_DIR / rep_crop))).boxes)
-                rows[rep_crop] = make_row(rep_crop, groups, annotateur, "a_verifier", normalize_text(r["text"]), n_seg)
+                rows[rep_crop] = make_row(rep_crop, groups, annotateur, "a_verifier", normalize_text(r["text"]), n_seg,
+                                          source="reference")
+                added += 1
+    return added
+
+
+def prefill_proposals(annotateur: str, crops: list[str], groups: dict, rows: dict,
+                      prop_csv: Path = PROPOSALS_CSV) -> int:
+    """Ajoute les propositions de lecture (plates_proposals.csv) avec le statut « a_verifier ».
+
+    Seulement pour les plaques de `annotateur` qui ne sont pas encore dans son fichier :
+    un travail déjà fait n'est jamais écrasé.
+    """
+    if not prop_csv.exists():
+        return 0
+    mine, added = set(crops), 0
+    with open(prop_csv, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            crop = r["crop"]
+            if crop in mine and crop not in rows:
+                n_seg = len(segment_plate(cv2.imread(str(PLATES_DIR / crop))).boxes)
+                rows[crop] = make_row(crop, groups, annotateur, "a_verifier", normalize_text(r["texte"]), n_seg,
+                                      source="proposition", proposition=r["proposition"], doute=r["doute"],
+                                      note=r["note"])
                 added += 1
     return added
 
@@ -220,7 +251,9 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
     groups, crops, path = _groups(), _crops(annotateur), csv_path(annotateur, out_dir)
     rows = load_annotations(path)
     if "prefilled" not in st.session_state:
-        if prefill_reference(annotateur, crops, groups, rows):
+        added = prefill_reference(annotateur, crops, groups, rows)
+        added += prefill_proposals(annotateur, crops, groups, rows)
+        if added:
             save_annotations(path, rows)
         st.session_state.prefilled = True
         st.session_state.idx = first_todo(crops, rows)
@@ -240,11 +273,13 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
         counts = {s: sum(1 for c in crops if rows.get(c, {}).get("statut") == s) for s in STATUTS}
         counts["non traitée"] = sum(1 for c in crops if c not in rows)
         st.caption(" · ".join(f"{STATUTS.get(k, k)} : {v}" for k, v in counts.items() if v))
-        filtre = st.radio("Parcourir", ["À faire", "À vérifier", "Passées", "Toutes"], key="filtre",
-                          help="« À faire » = non traitées + à vérifier.")
+        filtre = st.radio("Parcourir", ["À faire", "À vérifier", "Hésitations", "Passées", "Toutes"], key="filtre",
+                          help="« À faire » = non traitées + à vérifier. « Hésitations » = propositions à vérifier "
+                               "avec un doute O/0, I/1, B/8 ou S/5 : à regarder en priorité.")
         keep = {
             "À faire": lambda c: c not in rows or rows[c]["statut"] == "a_verifier",
             "À vérifier": lambda c: rows.get(c, {}).get("statut") == "a_verifier",
+            "Hésitations": lambda c: rows.get(c, {}).get("statut") == "a_verifier" and bool(rows[c].get("doute")),
             "Passées": lambda c: rows.get(c, {}).get("statut") == "passe",
             "Toutes": lambda c: True,
         }[filtre]
@@ -315,7 +350,18 @@ def run_app(annotateur: str, out_dir: Path = ANNOT_DIR) -> None:
         st.session_state[key] = normalize_text(st.session_state[key])
 
     if row and row["statut"] == "a_verifier":
-        st.info("🔎 Texte pré-rempli depuis la lecture de référence : relisez-le et corrigez-le si besoin.")
+        origin = "une proposition de lecture" if row.get("source") == "proposition" else "la lecture de référence"
+        prop = row.get("proposition")
+        if prop:
+            st.info(f"🔎 Proposition à vérifier : **{STATUTS.get(prop, prop)}**"
+                    + (f" — {row['note']}" if row.get("note") else "")
+                    + ". Si vous êtes d'accord, cliquez sur le bouton correspondant ; sinon tapez le texte et validez.")
+        else:
+            st.info(f"🔎 Texte pré-rempli depuis {origin} : relisez-le et corrigez-le si besoin."
+                    + (f" Remarque : {row['note']}." if row.get("note") else ""))
+        if row.get("doute"):
+            st.warning(f"⚠️ Hésitation : **{row['doute']}**. Vérifiez ces caractères avec la forme et le format du pays "
+                       "(règles d'annotation du README) ; en cas de doute, « Illisible ».")
     if st.session_state.pop("msg", None):
         st.warning("Texte modifié : vérifiez les paires ci-dessous puis cliquez à nouveau sur Valider.")
     raw = st.text_input("Texte de la plaque puis Entrée (mis en majuscules ; espaces, tirets et points retirés)",

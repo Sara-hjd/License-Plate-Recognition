@@ -1,0 +1,290 @@
+crop,annotateur,texte,proposition,doute,note
+Cars1_0.png,marwa,PGMN112,,,Monténégro ; écusson entre PG et MN
+Cars2_0.png,sara,PRENUP,fantaisie,,plaque personnalisée (Virginie) ; cloche décorative entre E et N
+Cars3_0.png,marwa,DZ17YXR,,I/1,format UK -> 17 ; forme d'un I
+Cars6_0.png,sara,80211N,fantaisie,,plaque personnalisée « 802.11N » (Virginie) ; oiseau décoratif à gauche
+Cars7_0.png,marwa,YSX213,,,
+Cars10_0.png,sara,TN37CS2765,,,2 lignes (TN 37 CS / 2765) ; CS ou C5 : série indienne = lettres -> CS
+Cars13_0.png,marwa,BJR216,,,
+Cars14_0.png,sara,ALR486,,,
+Cars15_0.png,marwa,TN21BY0166,,O/0,0166 = chiffres
+Cars16_0.png,sara,,illisible,,trop petite (30x18 px)
+Cars17_0.png,marwa,YSX213,,,même voiture que Cars7
+Cars18_0.png,sara,M666YOB,,,
+Cars19_0.png,marwa,AFR2011,,,Pakistan ; « GOVT OF SINDH » à ignorer
+Cars21_0.png,marwa,1RQ,,I/1,1 ou I en tête ; Q ou O
+Cars22_0.png,sara,YAMRAJ,fantaisie,,mot personnalisé
+Cars23_0.png,marwa,9214,,,
+Cars24_0.png,sara,HR26BC5514,,,
+Cars26_0.png,sara,,hors_latin,,"deux plaques superposées : en haut (bleue) un symbole non latin puis M17108, en bas FV1232"
+Cars28_0.png,marwa,,illisible,,"floue, fin coupée par le bord (AP11AM09..)"
+Cars30_0.png,sara,SBA1234A,,,Singapour
+Cars30_1.png,sara,JPK6546,,,
+Cars31_0.png,marwa,,illisible,,dernière lettre coupée par le bord (YD63LB?)
+Cars32_0.png,sara,MANISA,fantaisie,,mot personnalisé
+Cars35_0.png,marwa,AK0188,,B/8,"plaque rouge, petite ; 88 ou E8"
+Cars36_0.png,sara,MIDLYPH,fantaisie,I/1,mot personnalisé (Californie)
+Cars37_0.png,marwa,FAST,fantaisie,,mot personnalisé (Virginie)
+Cars43_0.png,marwa,MH20BQ20,,B/8,format indien : BQ = lettres
+Cars44_0.png,sara,DL2CAG0786,,O/0,format Delhi DL 2C AG 0786 : 0786 = chiffres
+Cars45_0.png,marwa,IMGROOT,fantaisie,I/1 O/0,mot personnalisé « I'M GROOT »
+Cars47_0.png,marwa,,illisible,,"petite et floue (47x30 px), on devine ..5H799"
+Cars47_1.png,marwa,,illisible,,"petite et floue (53x34 px), on devine ..5H798"
+Cars49_0.png,sara,30461C,,I/1,"petite plaque bleue, emblème au milieu ; 1 ou I avant C"
+Cars51_0.png,marwa,YESBOSS,fantaisie,O/0,mot personnalisé
+Cars53_0.png,sara,CH10OSE,,O/0 I/1,format UK (2 lettres + 2 chiffres + 3 lettres) -> CH10 ; mais la forme ressemble à I et O (« CHIO OSE »)
+Cars54_0.png,marwa,LTM378,,,Texas
+Cars56_0.png,sara,KLBOSS,fantaisie,,"chiffres masqués, « BOSS » stylisé"
+Cars57_0.png,marwa,BKWL324,,B/8,Ontario ; couronne entre L et 3
+Cars59_0.png,marwa,MH46P1661,,,petite (60x30 px) ; 1661 ou 1681 à vérifier
+Cars60_0.png,sara,OS802HN,,,Croatie ; écusson entre OS et 802
+Cars61_0.png,marwa,MMN306,,,plaque rouge ; petite date 03/15 entre MMN et 306 à ignorer
+Cars62_0.png,sara,WATTUP,fantaisie,,mot personnalisé
+Cars64_0.png,sara,TAXI,pas_une_plaque,,panneau « TAXI »
+Cars67_0.png,sara,MH14BN7077,,,
+Cars69_0.png,marwa,,pas_une_plaque,,badge « KWID »
+Cars70_0.png,sara,A156,,I/1 S/5,"petite et floue (44x30 px), ligne du haut illisible"
+Cars71_0.png,marwa,LN13CJZ,,I/1,floue (43x16 px)
+Cars71_1.png,marwa,,illisible,,trop petite (34x14 px)
+Cars73_0.png,sara,TN99F2378,,,
+Cars74_0.png,marwa,CZ17KOD,,I/1 O/0,format UK -> 17 (chiffres) puis KOD (lettres)
+Cars76_0.png,marwa,,illisible,,recadrage partiel de la plaque de Cars76_1
+Cars76_1.png,marwa,MH31EARSS,fantaisie,,grands caractères stylisés « RSS » (peut-être des chiffres) ; MH-31 / EA à gauche
+Cars77_0.png,sara,HR26CU6799,,,
+Cars79_0.png,sara,4GETOIL,fantaisie,O/0,mot personnalisé « 4GET OIL » (Californie)
+Cars80_0.png,marwa,BAD231,,,Malte
+Cars81_0.png,sara,ROY9,fantaisie,,mot personnalisé
+Cars81_1.png,sara,ROY9,fantaisie,,même plaque que Cars81_0 (double détection)
+Cars83_0.png,sara,A001,fantaisie,O/0,plaque spéciale du Nevada (symbole infini + petites lettres) ; à vérifier
+Cars85_0.png,marwa,VU63GTY,,,
+Cars85_1.png,marwa,,illisible,,floue (60x25 px)
+Cars86_0.png,sara,MH14DX9937,,,
+Cars87_0.png,marwa,TSLAS1,fantaisie,S/5 I/1,mot personnalisé « TSLA S1 » (Californie)
+Cars87_1.png,marwa,6TNB644,,B/8,petite (36x34 px) ; format Californie
+Cars88_0.png,sara,,hors_latin,,chiffres en écriture devanagari (Inde)
+Cars89_0.png,marwa,SCORPIO,fantaisie,O/0,« SCORPIO » (peut-être un badge plutôt qu'une plaque)
+Cars89_1.png,marwa,,illisible,,trop petite (40x16 px)
+Cars89_2.png,marwa,,illisible,,trop petite (27x20 px)
+Cars90_0.png,sara,,illisible,,trop petite (27x24 px)
+Cars92_0.png,marwa,,hors_latin,,Chine : caractère chinois en tête (闽A D00008)
+Cars93_0.png,sara,,illisible,,trop petite (28x17 px)
+Cars93_1.png,sara,,pas_une_plaque,,logo « cruise » sur la carrosserie
+Cars94_0.png,marwa,NBEYOND,fantaisie,,mot personnalisé
+Cars98_0.png,marwa,YWORRY,fantaisie,O/0,mot personnalisé (New York)
+Cars100_0.png,marwa,KW55550,,S/5 O/0,floue (45x23 px)
+Cars102_0.png,sara,6861136,,,Israël (68-611-36) ; texte en hébreu sous la plaque à ignorer
+Cars103_0.png,marwa,,illisible,,trop petite (25x11 px)
+Cars104_0.png,sara,NL60LXB,,,
+Cars106_0.png,marwa,,pas_une_plaque,,badge « GRAND i10 »
+Cars106_1.png,marwa,,illisible,,trop petite (35x18 px)
+Cars110_0.png,sara,F1,,I/1,plaque courte « F I » : format UK lettre + chiffre -> 1 ; forme d'un I
+Cars110_1.png,sara,,pas_une_plaque,,phare
+Cars111_0.png,marwa,MH20EE7598,,,
+Cars112_0.png,sara,SHAKNBK,fantaisie,B/8,mot personnalisé
+Cars113_0.png,marwa,MPEACHW,fantaisie,,mot personnalisé (Washington)
+Cars114_0.png,sara,AP29BP585,,,"2 lignes, police décorative ; le 4e chiffre est peut-être hors du cadre"
+Cars116_0.png,marwa,MK3532,,,
+Cars117_0.png,sara,KA04MG3921,,O/0,petite (51x26 px) ; KA + 2 chiffres -> 04
+Cars118_0.png,marwa,JA62UAR,,,
+Cars119_0.png,sara,,illisible,,"floue (41x20 px), peut-être KA01TC..."
+Cars120_0.png,marwa,B2228HM,,B/8,Bulgarie : code de région B = lettre
+Cars124_0.png,sara,,illisible,,trop petite (23x13 px)
+Cars124_1.png,sara,,illisible,,trop petite (23x14 px)
+Cars125_0.png,marwa,RP66887,,,"Pologne, 2 lignes"
+Cars127_0.png,sara,,illisible,,plaque cachée en partie (SO5...)
+Cars129_0.png,marwa,OPECLOL,fantaisie,O/0,mot personnalisé (Virginie)
+Cars130_0.png,sara,HR26BR9044,,B/8,format indien : BR = lettres
+Cars132_0.png,marwa,,illisible,,"floue (47x22 px), on devine MH-01-.-8487"
+Cars132_1.png,marwa,,illisible,,trop petite (28x30 px)
+Cars133_0.png,sara,1268,,,Monaco
+Cars134_0.png,marwa,L19TLC,,I/1,format UK lettre + chiffres + 3 lettres -> 19 ; forme d'un I
+Cars136_0.png,sara,U15474,,,Dubaï : mot arabe et « DUBAI » à ignorer
+Cars137_0.png,marwa,,illisible,,trop petite (36x16 px)
+Cars138_0.png,sara,TN02BL9,,O/0,"2 lignes, plaque lumineuse ; 02 = chiffres (district)"
+Cars139_0.png,marwa,,illisible,,"floue (44x17 px), on devine LK10WUJ"
+Cars141_0.png,marwa,,illisible,,"floue (46x27 px), on devine HR26CZ1664"
+Cars142_0.png,sara,F1,,I/1,« F I » sur plaque jaune : format UK -> 1 ; forme d'un I
+Cars143_0.png,marwa,,hors_latin,,"plaque chinoise bleue : 1er caractère flou, probablement chinois (?NZ1017)"
+Cars143_1.png,marwa,,hors_latin,,"plaque chinoise bleue : 1er caractère flou, probablement chinois (?FU3348)"
+Cars146_0.png,marwa,,illisible,,trop petite (34x18 px)
+Cars146_1.png,marwa,,illisible,,trop petite (39x19 px)
+Cars146_2.png,marwa,,illisible,,trop petite (34x19 px)
+Cars146_3.png,marwa,,illisible,,trop petite (33x19 px)
+Cars149_0.png,marwa,7VIG263,,I/1,format Californie (chiffre + 3 lettres + 3 chiffres) -> I
+Cars150_0.png,sara,DL8CX4850,,B/8,format Delhi DL 8C X : 8 = chiffre
+Cars151_0.png,marwa,DL3CBD5092,,B/8,format Delhi : CBD = lettres
+Cars152_0.png,sara,DL49AK49,,,
+Cars155_0.png,marwa,MCB025,,O/0,025 = chiffres
+Cars156_0.png,sara,PRIVATE,fantaisie,I/1,mot « PRIVATE »
+Cars157_0.png,marwa,PTB557K,,,
+Cars158_0.png,sara,695299,,,Costa Rica
+Cars160_0.png,marwa,,pas_une_plaque,,plaque publicitaire « 007PLATE.COM »
+Cars162_0.png,sara,MH01BB5992,,O/0 B/8,"plaque de travers, en partie cachée par un câble rouge"
+Cars164_0.png,sara,GT,fantaisie,,"Rhode Island, plaque personnalisée"
+Cars165_0.png,marwa,TN21AU1153,,,
+Cars167_0.png,marwa,15LK10898,,,Irlande
+Cars168_0.png,sara,UP80AX2222,,O/0,"floue (72x41 px), 2 lignes"
+Cars170_0.png,marwa,983,,,petite plaque rouge (Washington DC) ; peut-être incomplète
+Cars172_0.png,sara,,illisible,,fin de la plaque masquée par un rectangle blanc (début : UK17C09)
+Cars173_0.png,marwa,WMY9051,,,Virginie
+Cars174_0.png,sara,,illisible,,trop petite (33x18 px)
+Cars175_0.png,marwa,DL1N4268,,I/1,format Delhi : 1N (1 = chiffre)
+Cars176_0.png,sara,EVO9FTW,fantaisie,O/0,mot personnalisé « EVO9 FTW » (Californie)
+Cars177_0.png,marwa,GOOD,fantaisie,O/0,mot personnalisé (Lettonie)
+Cars178_0.png,sara,52292Z,,S/5,Maryland ; 2 ou Z en fin de plaque
+Cars178_1.png,sara,,pas_une_plaque,,"objet blanc et bleu, pas une plaque"
+Cars179_0.png,marwa,4SZW590,,S/5 O/0,"format Californie -> S (lettre), 590 (chiffres)"
+Cars181_0.png,sara,JH11HAD,,I/1,format UK (2 lettres + 2 chiffres + 3 lettres) -> 11 ; forme de deux I
+Cars183_0.png,sara,BRIT0001,fantaisie,O/0,plaque personnalisée « BRIT 0001 »
+Cars184_0.png,marwa,,pas_une_plaque,,badge « SWIFT »
+Cars185_0.png,sara,,hors_latin,,"plaque Chine-Macao : caractères chinois en haut (Z B064), en bas MF-90-00"
+Cars191_0.png,marwa,KA03AB3380,,O/0,format indien : 03 = chiffres
+Cars192_0.png,sara,E4GLE,,,plaque UK personnalisée (« EAGLE ») au format lettre + chiffre + 3 lettres
+Cars193_0.png,marwa,889VSM,,B/8,Queensland : 889 = chiffres
+Cars194_0.png,sara,TN21BZ0768,,O/0,petite (53x21 px) ; 0768 = chiffres
+Cars195_0.png,marwa,,pas_une_plaque,,badge « Ciaz »
+Cars196_0.png,sara,,illisible,,"surexposée, seul « KA 02 1 » se devine"
+Cars199_0.png,marwa,MH01AE8017,,O/0,format indien : 01 = chiffres
+Cars204_0.png,marwa,NBYOND,fantaisie,O/0,mot personnalisé (Maryland)
+Cars205_0.png,sara,NOTACOP,fantaisie,O/0,mot personnalisé (Delaware)
+Cars205_1.png,sara,,pas_une_plaque,,texte « STRANGEBEAVER.com » (filigrane)
+Cars206_0.png,marwa,HR26BU0380,,O/0,0380 = chiffres
+Cars207_0.png,sara,,pas_une_plaque,,dessin d'une plaque dans une caricature
+Cars208_0.png,marwa,V8,fantaisie,,"Connecticut, plaque personnalisée"
+Cars209_0.png,sara,,illisible,,floue (39x20 px)
+Cars211_0.png,marwa,F65022,,,Dubaï : « DUBAI » et mot arabe à ignorer
+Cars212_0.png,sara,KL65H4383,,,
+Cars213_0.png,marwa,DID2,fantaisie,,"plaque personnalisée, 2 lignes"
+Cars214_0.png,sara,,illisible,,trop petite (30x14 px)
+Cars215_0.png,marwa,MH20CH9984,,,MH / 20 empilés à gauche
+Cars215_1.png,marwa,MP09CU5600,,O/0,les 2 derniers ressemblent à des G ; format indien = chiffres -> 00 ?
+Cars215_2.png,marwa,,pas_une_plaque,,publicité pour des plaques décoratives
+Cars215_3.png,marwa,TN06Q7765,,O/0,2 lignes ; 06 = chiffres
+Cars218_0.png,sara,,illisible,,"on lit 2525, mais de petits caractères à gauche sont illisibles"
+Cars220_0.png,sara,P055585,,O/0 S/5,petite (53x22 px)
+Cars221_0.png,marwa,,illisible,,trop petite (36x23 px)
+Cars223_0.png,sara,VHA634,,,emblème entre VHA et 634
+Cars223_2.png,sara,VHA800,,,
+Cars224_0.png,marwa,,pas_une_plaque,,banderole « LEFT TO DIE »
+Cars224_1.png,marwa,,illisible,,début coupé par le bord (?08AU777)
+Cars226_0.png,sara,TN19S4523,,,
+Cars227_0.png,marwa,MCB025,,O/0,même plaque que Cars155 ; petite (41x18 px)
+Cars228_0.png,sara,,illisible,,trop petite (39x25 px)
+Cars228_1.png,sara,,illisible,,trop petite (31x21 px)
+Cars231_0.png,sara,GB18TCE,,I/1,format UK -> 18 ; forme d'un I
+Cars232_0.png,marwa,D13,,,Dubaï
+Cars235_0.png,marwa,GJ03JL0126,,O/0,format indien : 03 et 0126 = chiffres
+Cars236_0.png,sara,,illisible,,trop petite (31x17 px)
+Cars237_0.png,marwa,POOSILVR,fantaisie,O/0,"petite (44x29 px), mot personnalisé"
+Cars240_0.png,sara,1CDAF,,,plaque diplomatique bleue
+Cars241_0.png,marwa,3SAM123,,S/5,format Californie -> S (lettre)
+Cars244_0.png,sara,2180127,,,Israël (21-801-27) ; texte hébreu sous la plaque à ignorer
+Cars246_0.png,marwa,TS009TC268,,O/0,plaque temporaire (Telangana)
+Cars248_0.png,sara,MH12DE1433,,,
+Cars249_1.png,marwa,,illisible,,trop petite (40x14 px)
+Cars249_2.png,marwa,,illisible,,trop petite (35x15 px)
+Cars251_0.png,sara,H982FKL,,,
+Cars252_0.png,marwa,DAN54P,,,
+Cars253_0.png,sara,,pas_une_plaque,,badge « ENDEAVOUR »
+Cars254_0.png,marwa,GOT2POO,fantaisie,O/0,mot personnalisé (Californie)
+Cars255_0.png,sara,MH20EJ0364,,,
+Cars257_0.png,marwa,OKLA,fantaisie,O/0,plaque personnalisée « OK LA »
+Cars258_0.png,sara,KA01AC5957,,,
+Cars260_0.png,marwa,IM4U5333,,I/1,I ou 1 en tête
+Cars261_0.png,sara,TS08ER1643,,,dernier chiffre en partie coupé par le bord du recadrage
+Cars262_0.png,marwa,ICYAH8N,fantaisie,I/1 B/8,mot personnalisé « I C YA H8N »
+Cars263_0.png,sara,MH02CB4545,,O/0,format indien : 02 = chiffres
+Cars264_0.png,marwa,FAMU2010,fantaisie,O/0,plaque avant personnalisée « FAMU 2010 »
+Cars267_0.png,marwa,,hors_latin,,Thaïlande : lettres thaïes (?? 7222)
+Cars267_1.png,marwa,,hors_latin,,Thaïlande : même plaque que Cars267_0
+Cars268_0.png,sara,,pas_une_plaque,,badge « KUV100 » sur la calandre
+Cars269_0.png,marwa,FXE5131,,S/5 I/1,"floue (43x26 px), New York"
+Cars269_1.png,marwa,,illisible,,trop petite (23x20 px)
+Cars270_0.png,sara,P018299,,O/0,petite (57x33 px)
+Cars272_0.png,marwa,RX61GDU,,I/1,format UK -> 61 ; forme d'un I
+Cars277_0.png,marwa,,illisible,,trop petite (27x15 px)
+Cars277_1.png,marwa,,illisible,,trop petite (26x15 px)
+Cars277_2.png,marwa,,illisible,,trop petite (25x16 px)
+Cars278_0.png,sara,,illisible,,"petite et penchée, on devine 48654-8"
+Cars280_0.png,marwa,,illisible,,"trop petite (33x22 px), on devine 6YCT869"
+Cars283_0.png,sara,,illisible,,trop petite (35x17 px)
+Cars283_1.png,sara,,illisible,,trop petite (28x11 px)
+Cars289_0.png,marwa,S32H,,S/5,plaque verte
+Cars290_0.png,sara,SOV8199,,O/0,petite et penchée (68x52 px) ; O ou 0 en 2e position
+Cars294_0.png,sara,01CC1A0001,,I/1 O/0,plaque diplomatique bleue
+Cars295_0.png,marwa,,hors_latin,,Japon : kanji en haut et à gauche
+Cars295_1.png,marwa,,hors_latin,,Japon : kanji en haut et à gauche
+Cars296_0.png,sara,145,,,Massachusetts
+Cars298_0.png,marwa,LAMBO,fantaisie,O/0,mot personnalisé (Idaho)
+Cars302_0.png,marwa,KL01CC50,,O/0,format indien : 01 = chiffres
+Cars302_1.png,marwa,,pas_une_plaque,,feu arrière
+Cars305_0.png,marwa,,illisible,,une partie du numéro est masquée (SGQ51..U)
+Cars305_1.png,marwa,,pas_une_plaque,,logo « STOMP .com.sg »
+Cars305_2.png,marwa,,illisible,,une partie du numéro est masquée
+Cars306_0.png,sara,LAWYER,fantaisie,,mot personnalisé (Lettonie)
+Cars307_0.png,marwa,M906090K,,O/0,
+Cars309_0.png,sara,EAB0001,,O/0,0001 = chiffres
+Cars311_0.png,marwa,TN21AT8349,,,
+Cars311_1.png,marwa,,illisible,,trop petite (30x14 px)
+Cars314_0.png,sara,6PIV728,,I/1,format Californie (chiffre + 3 lettres + 3 chiffres) -> I
+Cars315_0.png,marwa,J98257,,,Jersey ; « JERSEY » et « GBJ » à ignorer
+Cars316_0.png,sara,MH02JA2,,O/0,2 lignes (MH 02 JA / 2)
+Cars316_1.png,sara,MH02BB2,,O/0 B/8,format indien : BB = lettres
+Cars319_0.png,marwa,FALLYOU,fantaisie,O/0,mot personnalisé (Michigan)
+Cars322_0.png,marwa,700V,,O/0,
+Cars325_0.png,sara,,illisible,,trop petite (34x19 px)
+Cars329_0.png,marwa,16M,fantaisie,I/1,"Ontario, plaque personnalisée courte"
+Cars330_0.png,sara,,illisible,,"floue (40x19 px), on devine MR6751"
+Cars330_1.png,sara,MG6800,,O/0,floue (36x19 px)
+Cars330_2.png,sara,,illisible,,trop petite (22x17 px)
+Cars331_0.png,marwa,HR26CB1900,,O/0 B/8,"format indien : CB = lettres, 1900 = chiffres"
+Cars334_0.png,sara,E8OLA,,B/8 O/0,format UK lettre + chiffre + 3 lettres -> 8 puis O (« EBOLA »)
+Cars338_0.png,sara,,illisible,,trop petite (27x21 px)
+Cars340_0.png,marwa,VX54FVL,,,
+Cars343_0.png,sara,SKIPGAS,fantaisie,,mot personnalisé
+Cars345_0.png,sara,OMGMOOV,fantaisie,O/0,mot personnalisé (Indiana)
+Cars347_0.png,marwa,,illisible,,"trop petite (33x18 px), peut-être japonaise"
+Cars349_0.png,sara,PY56BXU,,,
+Cars350_0.png,marwa,BID612,,I/1 O/0,"petite (52x18 px) ; I ou 1, D ou 0"
+Cars351_0.png,sara,CB7R605,,B/8 O/0,Texas ; étoile entre 7 et R
+Cars352_0.png,marwa,,illisible,,trop petite (24x17 px)
+Cars352_1.png,marwa,,illisible,,trop petite (25x16 px)
+Cars354_0.png,sara,,illisible,,trop petite (39x18 px)
+Cars355_0.png,marwa,BKTP665,,B/8,Ontario ; couronne entre P et 6
+Cars356_0.png,sara,BSMART2,fantaisie,,mot personnalisé (Californie)
+Cars358_0.png,marwa,PZ62FDX,,,
+Cars358_1.png,marwa,PZ62FDZ,,,lu FDZ (et FDX sur Cars358_0) : à comparer
+Cars359_0.png,sara,R362GCL,,,petite (44x19 px) ; G ou C à vérifier
+Cars360_0.png,marwa,DX103,,O/0,103 = chiffres
+Cars363_0.png,marwa,WIW123,,I/1,Philippines ; monument entre WIW et 123
+Cars365_0.png,sara,TN21BZ0768,,O/0,même voiture que Cars194
+Cars371_0.png,marwa,,pas_une_plaque,,badge « e2o »
+Cars372_0.png,sara,HR26CE1485,,,
+Cars374_0.png,sara,S7JDW,,S/5,format UK lettre + chiffre + 3 lettres -> S
+Cars375_0.png,marwa,,pas_une_plaque,,plaque décorative de mariage (« Carmel & Dave »)
+Cars378_0.png,sara,MH04CM4141,fantaisie,,"police décorative (4141 stylisé), MH.04.CM en petit au-dessus"
+Cars380_0.png,marwa,W718AX,,,
+Cars381_0.png,sara,2089563,,,Koweït (20-89563) ; mots arabes et « KUWAIT » à ignorer
+Cars383_0.png,sara,,illisible,,"floue (43x17 px), on devine YASS..."
+Cars388_0.png,sara,,illisible,,surexposée et en partie coupée (.. MR 32..)
+Cars392_0.png,marwa,DZVG49,,,Floride ; oranges entre V et G
+Cars394_0.png,sara,MH12MR0613,,O/0,0613 = chiffres
+Cars396_0.png,marwa,REAP3R,fantaisie,,"mot personnalisé (NSW en petit à gauche, à ignorer)"
+Cars403_0.png,sara,067RAF,,O/0,Colombie-Britannique (3 chiffres + 3 lettres) -> 0
+Cars403_1.png,sara,066RAF,,O/0,"floue (43x27 px) ; ressemble à D66, format -> 066"
+Cars404_0.png,marwa,BMW,fantaisie,B/8,"Massachusetts, plaque personnalisée"
+Cars405_0.png,sara,MH14EC3687,,,petite (70x32 px) ; EC ou LC à vérifier
+Cars407_0.png,marwa,PETES,fantaisie,,"petite (40x23 px), mot personnalisé"
+Cars408_0.png,sara,,illisible,,trop petite (32x17 px)
+Cars409_0.png,marwa,RK977AF,,,Slovaquie ; écussons entre RK et 977
+Cars410_0.png,sara,EWWPOOP,fantaisie,O/0,mot personnalisé (Virginie)
+Cars411_0.png,marwa,VIPER,fantaisie,I/1,mot personnalisé (Iowa)
+Cars414_0.png,sara,DRUNK,fantaisie,,mot personnalisé
+Cars415_0.png,marwa,MH12NE8922,,,
+Cars416_0.png,sara,172TMJ,,,Estonie
+Cars421_0.png,marwa,,illisible,,petite et penchée (39x30 px)
+Cars422_0.png,sara,MH20EE7596,,,
+Cars423_0.png,marwa,P3RVP,,,
+Cars427_0.png,sara,01CC1A0001,,I/1 O/0,même plaque diplomatique que Cars294
+Cars429_0.png,marwa,KA1SER,,I/1 S/5,"plaque UK « KAISER » : 1 ou I, S ou 5"
+Cars430_0.png,sara,BCG986,,B/8,

@@ -25,7 +25,7 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 |---|---|---|
 | **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement). Ouverture puis fermeture morphologique (OpenCV), appliquées surtout à la plaque binarisée en pleine résolution, avant la segmentation | `src/preprocessing.py` |
 | **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation adaptative (comparée à Otsu), `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
-| **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV`) comparés sur deux types de features : **pixels bruts** (20x20 ou 28x28, normalisés) et **HOG** (skimage) | `src/features.py`, `src/train_classifier.py` |
+| **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV` + `GroupKFold`) comparés sur deux types de features : **pixels bruts** (20x20, proportions gardées) et **HOG** (skimage) | `src/build_char_dataset.py`, `src/features.py`, `src/train_classifier.py` |
 | **4. Inférence** | Image → chaîne alphanumérique complète de la plaque | `src/recognize.py` |
 
 ## Arborescence
@@ -36,8 +36,9 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── raw/          images/ + annotations/ Kaggle         (ignoré par git)
 │   ├── yolo/         images/{train,val} labels/{train,val} data.yaml meta.json (ignoré)
 │   ├── plates/       plaques recadrées en pleine résolution (ignoré)
-│   └── chars/        segmented/<plaque>/NN.png + segmentation.json (ignoré)
+│   └── chars/        segmented/<plaque>/NN.png + segmentation.json, dataset_<source>.npz (ignoré)
 ├── annotations/      versionné : image_groups.csv (copies), plates_reference_sample.csv (43 plaques lues),
+│                     plates_proposals.csv (289 propositions à vérifier),
 │                     plates_sara.csv / plates_marwa.csv (annotations), plates_annotations.csv (fusion)
 ├── docs/explications.md  explications détaillées de chaque étape
 ├── models/           yolov8n_plate.pt versionné ; autres poids et .joblib ignorés
@@ -55,8 +56,9 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── segment_chars.py       segmentation des caractères (contours)
 │   ├── annotate.py            outil d'annotation semi-automatique (Streamlit)
 │   ├── merge_annotations.py   fusion des annotations de Sara et Marwa
-│   ├── features.py            pixels bruts + HOG
-│   ├── train_classifier.py    KNN + SVM, GridSearchCV
+│   ├── build_char_dataset.py  annotations -> caractères 20x20 étiquetés, split train/test par groupe
+│   ├── features.py            normalisation 20x20, pixels bruts + HOG
+│   ├── train_classifier.py    K-NN + SVM, GridSearchCV + GroupKFold, matrice de confusion
 │   └── recognize.py           pipeline complet image -> texte
 ├── requirements.txt
 └── README.md
@@ -153,7 +155,8 @@ Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres corr
 
 - Chacune a sa moitié des plaques et son fichier `annotations/plates_<annotateur>.csv`, sauvegardé après chaque plaque. L'outil reprend là où on s'est arrêtée.
 - Une seule copie par groupe d'images identiques est proposée : le texte est recopié sur les autres copies à la fusion.
-- Les 43 plaques de la référence sont pré-remplies avec le statut « à vérifier ».
+- **Toutes les plaques sont pré-remplies** avec le statut « à vérifier » : les 43 plaques de la référence et 289 propositions de lecture (`annotations/plates_proposals.csv` : texte proposé, statut proposé comme « illisible » ou « fantaisie », hésitations O/0, I/1, B/8, S/5). Rien n'est validé tant que vous n'avez pas cliqué ; une plaque déjà traitée n'est jamais écrasée.
+- Commencez par le filtre **« Hésitations »** (barre latérale) : les plaques dont un caractère est ambigu.
 - Pour partager le travail, commitez votre fichier `annotations/plates_<annotateur>.csv`, puis fusionnez les deux :
 
 ```bash
@@ -181,14 +184,23 @@ python -m src.merge_annotations             # -> annotations/plates_annotations.
 - **Recadrage de la plaque en pleine résolution** : à l'inférence, la boîte prédite à 320x320 est ramenée dans le repère de l'image originale (`inverse_transform_boxes`). Les caractères sont segmentés sur ce recadrage, plus net qu'un recadrage à 320 px.
 - **Même prétraitement à l'entraînement et à l'inférence** : `preprocess_image` est la seule fonction utilisée dans les deux cas.
 
-## Labels des caractères (phase 3)
+## Phase 3 : classifieur de caractères
 
-Le dataset Kaggle annote **uniquement la position des plaques, pas leur texte ni leurs caractères**. Pour entraîner K-NN et SVM, il faut donc construire `data/chars/`. Deux pistes :
+Le dataset Kaggle annote **uniquement la position des plaques, pas leur texte**. Les caractères étiquetés viennent donc de nos annotations : quand la segmentation trouve exactement `len(texte)` caractères (et qu'aucune case n'est décochée), le i-ème caractère reçoit la i-ème lettre.
 
-1. **Annotation semi-automatique (retenue)** : on saisit le texte de chaque plaque une fois avec `src.annotate` (voir plus haut). Quand la segmentation trouve exactement `len(texte)` caractères, chaque caractère reçoit automatiquement son label, dans l'ordre de lecture, et les paires refusées sont écartées. Les plaques dont le nombre de caractères ne correspond pas gardent leur texte (utile pour l'évaluation finale) mais ne fournissent pas de caractères.
-2. **Données complémentaires** : caractères synthétiques (rendus avec des polices de plaques et augmentés) ou un dataset de caractères existant, pour compléter les classes rares.
+```bash
+python -m src.build_char_dataset    # fusion des annotations -> data/chars/dataset_annotations.npz
+                                    # (caractères 20x20, split train/test par groupe de photos,
+                                    #  répartition des 36 classes -> outputs/char_dataset_annotations_*)
+python -m src.train_classifier      # K-NN / SVM x pixels bruts / HOG, GridSearchCV + GroupKFold (5 plis)
+                                    # -> outputs/classifier_annotations_* + models/char_classifier.joblib
+python -m src.features --figure     # figure explicative de HOG -> docs/images/hog_example.png
+```
 
-Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.csv`.
+- Le test (`val` du détecteur) contient des photos que ni YOLO ni le classifieur n'ont vues ; tous les caractères d'une photo et de ses copies sont du même côté.
+- Le meilleur modèle est choisi sur la validation croisée, **pas** sur le test.
+- Pour tester le code sans les annotations : `--source reference` (43 plaques de référence ; scores non significatifs).
+- Classes rares (< 10 exemples d'entraînement) : la solution (augmentation, caractères synthétiques, regroupement) sera choisie après l'annotation, au vu de la vraie répartition.
 
 ## État d'avancement
 
@@ -201,5 +213,7 @@ Format cible : `data/chars/<label>/<image>_<index>.png` ou `data/chars/labels.cs
 - [x] Split train/val par groupe de copies (136 images en double) et réentraînement de YOLO (mAP50 = 0,91 sur 60 photos uniques)
 - [x] Outil d'annotation semi-automatique + fusion
 - [ ] Annotation des plaques (Sara + Marwa)
-- [ ] Phase 3 : labels des caractères, features (pixels bruts / HOG), K-NN / SVM
+- [x] Pré-remplissage de toutes les plaques (propositions « à vérifier »)
+- [x] Phase 3 : code du dataset de caractères, features (pixels bruts / HOG), K-NN / SVM (testé sur la référence)
+- [ ] Phase 3 : entraînement complet sur les annotations validées
 - [ ] Phase 4 : pipeline de reconnaissance de bout en bout
