@@ -420,7 +420,7 @@ Résultat sur la référence : le bon nombre de lignes pour **41 plaques sur 43*
 - **21 %** en ont moins de 4. Ce sont surtout les petites plaques : leur recadrage fait 34 px de haut en médiane (contre 47 px pour les autres), et 43 % font moins de 30 px. Une plaque de 20 px de haut agrandie à 200 px reste floue ;
 - 10 plaques (2 %) n'ont aucun caractère trouvé, et 4 en ont plus de 10 (bruit).
 
-**Sur la référence (43 plaques)** : 31 avec exactement le bon nombre (72 %), 37 à ±1 près (86 %). Avec les recadrages du premier détecteur, c'était 33 (77 %) : la segmentation est sensible au cadrage exact de la plaque.
+**Sur la référence (43 plaques)** : 31 avec exactement le bon nombre (72 %), 37 à ±1 près (86 %). *(Version 1. Après les améliorations de l'étape 2e, c'est 37 sur 43, soit 86 %.)* Avec les recadrages du premier détecteur, c'était 33 (77 %) : la segmentation est sensible au cadrage exact de la plaque.
 
 **`outputs/segmentation_success.png`** : pour chaque plaque, l'image avec les boîtes, l'image binaire et les caractères extraits dans l'ordre.
 
@@ -639,6 +639,7 @@ Une sécurité : si l'on modifie le texte **sans appuyer sur Entrée** puis qu'o
 | `segmentation_ok` | 1 | 1 si `len(texte) == n_segmentes` **et** aucune case décochée (les caractères sont utilisables), sinon 0 |
 | `caracteres_refuses` | 2;7 | Numéros des cases décochées (vide si aucune) ; une seule suffit pour exclure la plaque |
 | `modifie_le` | 2026-12-04T03:07:12 | Date de la dernière modification (sert à la fusion) |
+| `segmentation` | 2 | Version de la segmentation affichée au moment de l'annotation (vide = version 1, voir l'étape 2e). Le dataset redécoupe la plaque avec **cette** version, pour que chaque lettre retombe sur le bon caractère |
 
 ### La fusion
 
@@ -677,6 +678,95 @@ Après ces 5 plaques, la barre latérale indique « 5 / 159 plaques traitées »
 - **Le nombre qui compte** : les caractères étiquetés, affichés par la fusion. Avec environ 330 plaques et une segmentation exacte pour 7 plaques sur 10 environ, on peut espérer de l'ordre de **1 000 à 1 500 caractères** étiquetés (estimation : 332 plaques × environ 60 % utilisables × environ 7 caractères).
 - **Vérifier l'équilibre des classes** : certaines lettres (Q, O, I, Z…) sont rares sur les plaques. Si une classe a moins de 10 exemples, K-NN et SVM la reconnaîtront mal. On regardera la répartition à l'étape 3.
 - **Les plaques avec `segmentation_ok = 0`** ne sont pas perdues : leur texte servira à évaluer la chaîne complète à l'étape 4.
+
+---
+
+## Étape 2e — Améliorer la segmentation (version 2)
+
+> Les mesures sur la chaîne complète utilisent les annotations **PROVISOIRES** (non relues).
+
+### Ce que fait l'étape
+
+À l'étape 4, la segmentation causait **8 échecs sur 10**. On a testé six améliorations, **chacune seule**, puis combinées. On n'a gardé que celles qui aident vraiment, mesuré de trois façons :
+1. **la référence** (43 plaques lues à la main) : nombre de plaques avec exactement le bon nombre de caractères ;
+2. **les plaques provisoires valides** (107 plaques, copies exclues) : même mesure, sur un échantillon plus large et qui n'a pas servi à régler la segmentation ;
+3. **la chaîne complète provisoire** (24 plaques de val) : on refait tout (dataset, classifieur, lecture des photos).
+
+```bash
+python -m src.segment_chars --ablation      # refait le tableau ci-dessous (outputs/segmentation_ablation.json)
+```
+
+![Version 1 et version 2](images/segmentation_v1_v2.jpg)
+
+### Les six améliorations testées
+
+**1. Écarter les bords pris pour des « 1 » (retenue).** Une bande bleue européenne, un drapeau ou un bord de cadre ressemble à un « 1 ». On examine le **premier** et le **dernier** caractère trouvés (au plus 2 de chaque côté) et on les retire s'ils ont l'air d'un bord :
+- **couleur** : une bande bleue ou un bord rouge est beaucoup plus coloré que les vrais caractères, qui sont noirs ou blancs. On mesure la *saturation*, c'est-à-dire à quel point une couleur est vive (0 = gris, 255 = couleur pure). Exemple : 196 pour la bande bleue de Cars386, contre 74 en moyenne pour ses caractères. Au-delà de 60 points d'écart, c'est un bord ;
+- sinon, pour une barre fine (largeur < 0,45 × hauteur), deux indices ensemble :
+  - **isolée** (plus de 2 fois l'écart habituel entre deux caractères), ou à cheval sur son voisin ;
+  - **et** mal alignée (son haut ou son bas dépasse de plus de 15 % de la ligne qui passe par les autres caractères, ou sa hauteur diffère de plus de 15 %), **ou** plus fine que le trait des vrais caractères.
+
+  Un vrai « 1 » en bout de plaque (VHB431, AFR2011) est aligné et a le même trait que les autres : il est gardé.
+
+**2. Séparer deux caractères collés (retenue).** Une tache de la bonne hauteur mais **au moins 1,6 fois plus large** qu'un caractère normal est sans doute faite de 2, 3 ou 4 caractères collés. On regarde sa **projection verticale**, c'est-à-dire le nombre de pixels blancs dans chaque colonne. Entre deux caractères collés, il y a un **creux** : une colonne avec peu d'encre. On coupe seulement si chaque coupe tombe dans un creux (moins de 35 % de l'encre d'une colonne normale), et on essaie 2 morceaux avant 3. Exemple : « 34 » collés sur TN21AT8349.
+   *Garde-fou ajouté après mesure :* la première version coupait le « HM » de BYHM136 en 3 morceaux et découpait le cadre de « V·8 ». La règle des creux et l'exigence d'au moins 3 caractères de référence ont supprimé ces erreurs.
+
+**3. Redresser les plaques penchées (non retenue).** On estime l'angle avec la droite qui passe par le bas des caractères, puis on tourne l'image (entre 3° et 30°). L'angle est bien trouvé : il reste moins de 1° après rotation. Mais cela **n'ajoute aucune plaque correcte** et fait **baisser** la précision par caractère de la chaîne complète (0,898 → 0,875). Les plaques penchées de nos photos ont surtout des caractères collés ou trop petits, pas un problème d'angle. Et la rotation abîme un peu les caractères que le classifieur connaît droits.
+
+**4. Effacer les traits du cadre (non retenue).** On efface les traits horizontaux et verticaux très longs. C'est nuisible : 27/43 au lieu de 31/43, car cela coupe aussi des morceaux de caractères.
+
+**5. Recoller un caractère coupé en deux (non retenue).** Le « M » de MH01BB550 se coupe en deux traits « 1 1 ». Mais dans nos données, un « M » coupé et un vrai « 11 » (AFR2011) ont **la même largeur et le même écart** : aucune règle simple ne les distingue, et un recollage raterait les vrais « 11 ». Seules 2 plaques sur 150 sont concernées : on ne fait rien.
+
+**6. Plaques sur deux lignes (non retenue).** On a essayé de vérifier les hauteurs ligne par ligne, puis d'abaisser la hauteur minimale. C'est **sans effet** (0 plaque gagnée), voire nuisible (−3). Les petits caractères de la ligne du haut font moins de 15 % de la hauteur du recadrage, et certaines mises en page (« MH14 / GN » à côté d'un grand « 9239 ») mélangent les lignes. Ce n'est pas faisable simplement.
+
+### Les mesures
+
+**Nombre de caractères exact :**
+
+| Configuration | Référence (43) | Provisoires (107) |
+|---|---|---|
+| Version 1 | 31 (72 %) | 65 (61 %) |
+| + bords | 36 (+5, −0) | 75 (+11, −1) |
+| + collés | 32 (+1, −0) | 68 (+3, −0) |
+| + redressement | 31 (+0, −0) | 64 (+0, −1) |
+| + effacer le cadre | 27 (+1, −5) | 50 (+2, −17) |
+| + recoller | 31 (+0, −0) | 65 (+0, −0) |
+| + deux lignes | 31 (+0, −0) | 65 (+1, −1) |
+| **Version 2 = bords + collés** | **37 (86 %)** (+6, −0) | **78 (73 %)** (+14, −1) |
+
+Les colonnes « + » et « − » comptent les plaques gagnées et perdues par rapport à la version 1. La plaque perdue (9214) n'était juste **que par chance** en version 1 : une barre du cadre comptait pour un caractère, alors que « 92 » collés n'en faisaient qu'un.
+
+**Chaîne complète provisoire (24 plaques de val, avec correction par format) :**
+
+| Configuration | Réentraînée : plaques exactes / précision caractère | Même classifieur (v1) : exactes / précision | Échecs de segmentation |
+|---|---|---|---|
+| Version 1 | 14 / 0,847 | 14 / 0,847 | 8 |
+| + bords | 17 / 0,881 | 16 / 0,869 | 5 |
+| + collés | 14 / 0,886 | 14 / 0,869 | 7 |
+| **Version 2 (bords + collés)** | **16 / 0,898** | **16 / 0,892** | **4** |
+| v2 + redressement | 17 / 0,875 | 15 / 0,864 | 4 |
+| v2 + deux lignes | 16 / 0,898 | 16 / 0,892 | 4 |
+
+- La colonne « même classifieur » garde le classifieur de la version 1 et ne change que la segmentation : elle isole l'effet du découpage.
+- Le nombre de plaques exactes bouge d'**une plaque** selon le réentraînement : sur 24 plaques, c'est du bruit. On a donc décidé sur la **précision par caractère** et le **nombre d'échecs de segmentation**, qui sont les meilleurs pour la version 2 dans les deux colonnes.
+
+### La version de segmentation est enregistrée avec chaque annotation
+
+**Le problème.** Une plaque annotée avec la version 1 a, par exemple, `n_segmentes = 10` et 10 cases cochées. Si on la redécoupe avec la version 2 et qu'on trouve 9 caractères, les lettres ne correspondent plus. `build_char_dataset` l'écarte alors, et une plaque validée est perdue. Pire, si le nombre ne changeait pas mais que les boîtes changeaient, une lettre pourrait tomber sur le mauvais caractère.
+
+**Combien de plaques sont concernées ?** Sur les 477 recadrages :
+- **77 changent de nombre de caractères** ;
+- **aucun** ne garde le même nombre avec des boîtes différentes ;
+- parmi ces 77, **8 recadrages (4 plaques : 9214, MCB025, POOSILVR, P018299)** avaient le bon compte en version 1 et ne l'ont plus. Dans les 4 cas, le compte était juste **par chance**, avec des boîtes fausses. D'après les règles d'annotation, ces plaques devaient de toute façon être refusées ;
+- dans l'autre sens, **33 recadrages** qui étaient faux en version 1 deviennent justes.
+
+**La solution.** L'outil enregistre maintenant la version dans la colonne `segmentation`. Le dataset redécoupe chaque plaque avec **la version qui était affichée** lors de sa validation. Les lignes déjà faites n'ont pas cette colonne : elles sont lues comme version 1. Résultat : **aucune plaque déjà annotée n'est écartée**, et ses caractères sont identiques au pixel près à ceux d'avant (c'est vérifié par un test).
+
+**Récupérer des plaques.** Le filtre **« Segmentation améliorée »** de l'outil d'annotation liste les plaques validées en version 1 qui étaient mal découpées et que la version 2 découpe au bon nombre de caractères. Il suffit de vérifier les caractères et de revalider pour qu'elles servent à l'apprentissage.
+
+### Une correction de reproductibilité au passage
+
+En comparant les configurations, on a vu un même réglage donner 16 ou 17 plaques exactes selon l'ordre d'exécution des scripts. La cause : quand on importe ultralytics (YOLO), il change le nombre de « threads » d'OpenCV, c'est-à-dire le nombre de calculs menés en parallèle. Or la rotation et le redimensionnement d'OpenCV ne donnent pas **exactement** les mêmes pixels selon ce réglage. Les images augmentées de l'étape 3 changeaient donc légèrement. L'augmentation force maintenant un réglage fixe : deux exécutions donnent exactement le même résultat, dans n'importe quel ordre.
 
 ---
 
@@ -837,7 +927,7 @@ Sur les 43 plaques de référence :
 - 7 fantaisie stylisées ;
 - 14 références écartées.
 
-Parmi les 107 plaques gardées, 65 sont bien découpées (`segmentation_ok = 1`) : elles donnent **475 caractères**, 359 en train (49 photos) et 116 en test (16 photos).
+Parmi les 107 plaques gardées, 78 sont bien découpées (`segmentation_ok = 1`) avec la segmentation version 2 (étape 2e). Elles donnent **572 caractères** : 425 en train (58 photos) et 147 en test (20 photos). Avec la version 1, c'était 65 plaques et 475 caractères.
 
 **La limite à garder en tête :** ces étiquettes n'ont pas été relues. Quelques-unes sont sûrement fausses (un « 9 » cassé en deux, un « M » coupé). Toutes les figures et tous les tableaux qui en viennent portent la mention **« PROVISOIRE — annotations non relues »**.
 
@@ -849,11 +939,11 @@ Parmi les 107 plaques gardées, 65 sont bien découpées (`segmentation_ok = 1`)
 
 ![Répartition des classes](images/provisoire/classes.png)
 
-- les chiffres sont fréquents (le « 1 » a 31 exemples d'entraînement), les lettres beaucoup moins ;
-- **21 classes sur 36 ont moins de 10 exemples** d'entraînement (F en a 1, Z 1, I 3) ;
+- les chiffres sont fréquents (le « 1 » a 35 exemples d'entraînement), les lettres beaucoup moins ;
+- **18 classes sur 36 ont moins de 10 exemples** d'entraînement (Z en a 2, I 3, F 4) ;
 - **Q n'apparaît jamais** (Q est souvent interdit sur les plaques, car trop proche de O et 0).
 
-Avec 1 seul « F », K-NN ne peut reconnaître un « F » que s'il ressemble à celui-là ; et un classifieur ne peut **jamais** répondre « Q » s'il n'en a jamais vu.
+Avec 2 « Z » seulement, K-NN ne peut reconnaître un « Z » que s'il ressemble à l'un des deux ; et un classifieur ne peut **jamais** répondre « Q » s'il n'en a jamais vu.
 
 **Les deux remèdes, utilisés seulement pour l'entraînement :**
 1. **Augmentation de données** (`src/augment.py`) : à partir d'un vrai caractère, on fabrique des variantes plausibles :
@@ -861,7 +951,7 @@ Avec 1 seul « F », K-NN ne peut reconnaître un « F » que s'il ressemble à 
    - un changement d'échelle de 0,9 à 1,1 et un décalage de ±1 pixel, comme un découpage un peu différent ;
    - un trait un peu plus épais ou plus fin.
 
-   On complète chaque classe jusqu'à **40 exemples**. Exemple : le « F » (1 vrai exemple) reçoit 39 variantes, et le « 1 » (31 exemples) en reçoit 9. Cela fait 1 041 exemples augmentés en tout.
+   On complète chaque classe jusqu'à **40 exemples**. Exemple : le « Z » (2 vrais exemples) reçoit 38 variantes, et le « 1 » (35 exemples) en reçoit 5. Cela fait 975 exemples augmentés en tout.
 2. **Caractères synthétiques** : on **dessine** les 36 caractères avec des polices proches de celles des plaques (DIN, Arial Narrow, Tahoma… selon les polices présentes sur l'ordinateur). On les traite ensuite exactement comme un vrai caractère (binarisation, carré centré 20x20) et on leur ajoute une petite variation. Il y a 20 synthétiques par classe, soit 720 en tout. C'est **le seul moyen d'avoir des « Q »**.
 
 **Pourquoi pas autre chose ?**
@@ -874,7 +964,7 @@ Avec 1 seul « F », K-NN ne peut reconnaître un « F » que s'il ressemble à 
 
 ### 3.12 Résultats PROVISOIRES
 
-> **PROVISOIRE — annotations non relues.** Ordre de grandeur seulement.
+> **PROVISOIRE — annotations non relues.** Ordre de grandeur seulement. Segmentation version 2 (étape 2e).
 
 Commande : `python -m src.train_classifier --source provisional` (environ 15 secondes).
 
@@ -882,40 +972,42 @@ Commande : `python -m src.train_classifier --source provisional` (environ 15 sec
 
 | Variante | Exemples d'apprentissage | Meilleure accuracy CV | Accuracy test correspondante |
 |---|---|---|---|
-| vrais caractères seuls | 359 | 0,866 (SVM + HOG) | 0,888 |
-| + augmentation | 1 400 | 0,880 (SVM + HOG) | 0,897 |
-| + augmentation + synthétiques | 2 120 | **0,900** (SVM + pixels) | **0,948** |
+| vrais caractères seuls | 425 | 0,851 (SVM + HOG) | 0,878 |
+| + augmentation | 1 400 | 0,875 (SVM + HOG) | 0,925 |
+| + augmentation + synthétiques | 2 120 | **0,894** (SVM + HOG) | **0,939** |
 
 **Les 4 combinaisons avec la variante retenue (augmentation + synthétiques) :**
 
 | Classifieur | Features | Accuracy CV (± écart-type) | Accuracy test | Meilleurs hyperparamètres |
 |---|---|---|---|---|
-| K-NN | pixels bruts | 0,777 (± 0,044) | 0,897 | k = 3, pondéré par la distance |
-| **SVM** | **pixels bruts** | **0,900 (± 0,034)** | **0,948** | noyau rbf, C = 10, gamma = scale |
-| K-NN | HOG | 0,855 (± 0,028) | 0,922 | k = 3, pondéré par la distance |
-| SVM | HOG | 0,894 (± 0,033) | 0,974 | noyau rbf, C = 100, gamma = 0,001 |
+| K-NN | pixels bruts | 0,809 (± 0,054) | 0,891 | k = 1 |
+| SVM | pixels bruts | 0,870 (± 0,073) | 0,932 | noyau rbf, C = 100, gamma = scale |
+| K-NN | HOG | 0,833 (± 0,037) | 0,912 | k = 5, pondéré par la distance |
+| **SVM** | **HOG** | **0,894 (± 0,053)** | **0,939** | noyau rbf, C = 10, gamma = 0,001 |
 
 **Ce qu'on peut en dire :**
-- **La SVM bat nettement K-NN** (0,90 contre 0,78 à 0,86 en validation croisée). K-NN dépend d'un seul ou de quelques exemples proches, alors que la SVM apprend une frontière à partir de tous les exemples.
-- **Les synthétiques aident** : +3 à +4 points en validation croisée par rapport aux vrais seuls, et ils rendent possible la classe Q.
-- **Pixels ou HOG avec la SVM : égalité.** 0,900 contre 0,894 en validation croisée, c'est moins que l'écart-type (± 0,03). Sur le test, HOG fait mieux (113 bons sur 116 contre 110 sur 116), mais 3 caractères d'écart ne prouvent rien. Le modèle retenu est **SVM + pixels**, choisi sur la validation croisée comme prévu.
-- **Le test est un peu meilleur que la validation croisée.** Les 16 photos de test sont peut-être un peu plus faciles, et 116 caractères donnent une marge d'incertitude d'environ ± 4 points.
+- **La SVM bat K-NN** (0,87 à 0,89 contre 0,81 à 0,83 en validation croisée). K-NN dépend d'un seul ou de quelques exemples proches, alors que la SVM apprend une frontière à partir de tous les exemples.
+- **Les synthétiques aident** : +4 points en validation croisée par rapport aux vrais caractères seuls (0,851 → 0,894). Ils rendent aussi possible la classe Q.
+- **Pixels ou HOG avec la SVM : pas de vainqueur net.** HOG est devant (0,894 contre 0,870), mais l'écart est inférieur à l'écart-type (± 0,05 à 0,07). Avec la segmentation version 1, c'étaient les pixels qui étaient devant (0,900 contre 0,894). Le choix bascule d'un jeu de données à l'autre : les deux se valent. Le modèle retenu, choisi sur la validation croisée, est maintenant **SVM + HOG**.
+- **Le test (138 bons sur 147) est un peu meilleur que la validation croisée.** 147 caractères donnent une marge d'incertitude d'environ ± 4 points.
 
-**Les erreurs sur le test** (6 sur 116) :
+**Les erreurs sur le test** (9 sur 147) :
 
 ![Matrice de confusion](images/provisoire/confusion.png)
 
 ![Erreurs](images/provisoire/erreurs_caracteres.png)
 
-- **3 × « 8 » lu « B »** : c'est exactement la confusion prévue dans les règles d'annotation. L'étape 4 la corrige grâce au format indien (la fin d'une plaque indienne est toujours en chiffres).
-- **« 0 » lu « D »** : un 0 étroit et cassé.
-- **« 1 » lu « 2 »** et **« W » lu « N »** : ce sont des caractères de plaques fantaisie, à la police inhabituelle.
+- **2 × « 0 » lu « O » et 1 × « 8 » lu « B »** : ce sont exactement les confusions prévues dans les règles d'annotation. L'étape 4 les corrige toutes les trois grâce au format indien.
+- **« 1 » lu « I »** (un « 1 » sans empattement) : également corrigé à l'étape 4.
+- **2 × « M » lu « H »** (MH15BD8877, KA05MG1909) : un M étroit dont les diagonales sont floues ressemble à un H. Le format ne peut rien y faire, car M et H sont deux lettres.
+- **« N » lu « M » et « A » lu « 1 »** sur TN21AT8349 : une plaque penchée et petite, dont les caractères viennent d'être séparés par la version 2. Ils sont étroits et déformés.
+- **« 1 » lu « 7 »** sur une plaque américaine (1CDAF) à la police inhabituelle.
 
 ---
 
 ## Étape 4 — De la photo au texte : la chaîne complète
 
-> **PROVISOIRE — annotations non relues.** Les chiffres de cette étape viennent du classifieur provisoire (section 3.12) et de 24 plaques de test seulement.
+> **PROVISOIRE — annotations non relues.** Les chiffres de cette étape viennent du classifieur provisoire (section 3.12) et de 24 plaques de test seulement. Ils utilisent la segmentation version 2 (étape 2e).
 
 ### Ce que fait l'étape
 
@@ -923,27 +1015,27 @@ Commande : `python -m src.train_classifier --source provisional` (environ 15 sec
 
 ```
 photo ─► 320x320 (letterbox) ─► YOLOv8n ─► plaque recadrée (+ marge de 25 %)
-      ─► segmentation (contours) ─► chaque caractère en 20x20 ─► SVM ─► « MH15BDBB77 »
-      ─► correction par format de pays ─► « MH15BD8877 »
+      ─► segmentation (contours, version 2) ─► chaque caractère en 20x20 ─► SVM ─► « KAO3MG27B4 »
+      ─► correction par format de pays ─► « KA03MG2784 »
 ```
 
 **La démo :**
 
 ```bash
-python -m src.recognize --image data/raw/images/Cars39.png            # ouvre une fenêtre
+python -m src.recognize --image data/raw/images/Cars111.png           # ouvre une fenêtre
 python -m src.recognize --image ma_photo.jpg --no-show                # enregistre seulement
 python -m src.recognize --image ma_photo.jpg --no-correction          # sans la correction par format
 ```
 
 Le terminal affiche le texte de chaque plaque. L'image annotée (boîte verte + texte + confiance de YOLO) est enregistrée dans `outputs/recognize_<nom>.png`. Si le classifieur utilisé est le provisoire, la mention « PROVISOIRE » est écrite sur l'image.
 
-![Démo sur Cars39](images/provisoire/demo_Cars39.jpg)
+![Démo sur Cars111](images/provisoire/demo_Cars111.jpg)
 
 Le classifieur utilisé par défaut est `models/char_classifier.joblib` (vraies annotations). S'il n'existe pas encore, c'est `models/char_classifier_provisional.joblib`.
 
 ### 4.1 La correction par format de pays
 
-**Le problème.** Le classifieur regarde chaque caractère **seul**. Un « 8 » un peu flou ressemble à un « B », et rien ne lui dit qu'à cette position il ne peut y avoir qu'un chiffre. Sur le test, les 3 erreurs « 8 → B » étaient toutes dans des plaques indiennes.
+**Le problème.** Le classifieur regarde chaque caractère **seul**. Un « 8 » un peu flou ressemble à un « B », et rien ne lui dit qu'à cette position il ne peut y avoir qu'un chiffre. Sur le test, les erreurs « 0 → O », « 8 → B » et « 1 → I » étaient toutes dans des plaques indiennes.
 
 **L'idée.** Certains pays ont un format fixe. On note L pour une lettre et D pour un chiffre :
 - **Inde** : État (2 lettres) + district (1 ou 2 chiffres) + série (0 à 3 lettres) + numéro (4 chiffres). Par exemple `MH15BD8877` = `LL DD LL DDDD`.
@@ -956,15 +1048,14 @@ Le classifieur utilisé par défaut est `models/char_classifier.joblib` (vraies 
 4. À chaque position fautive, on ne remplace le caractère que par un **sosie** : 0 ↔ O/D/Q, 1 ↔ I/L/J/T, 8 ↔ B, 5 ↔ S, 2 ↔ Z, 6 ↔ G, 4 ↔ A, 7 ↔ T. Parmi les sosies du bon type, on prend celui auquel le classifieur donne le meilleur score.
 5. Si deux formats proposent des corrections différentes, on s'abstient.
 
-**Exemple chiffré : Cars39.** Le classifieur lit `MH15BDBB77`.
-- C'est 10 caractères, de types `LLDDLLLLDD`. Le format indien de 10 caractères avec 2 lettres de série est `LLDDLLDDDD`.
-- Les positions 7 et 8 sont des lettres là où il faut des chiffres : 2 conflits, ce qui est accepté. `MH` est un code d'État (Maharashtra).
-- « B » a un seul sosie chiffre, le « 8 ». Le résultat est `MH15BD8877`, c'est-à-dire la bonne réponse.
+**Exemple chiffré : Cars219.** Le classifieur lit `KAO3MG27B4`.
+- C'est 10 caractères, de types `LLLDLLDDLD`. Le format indien de 10 caractères avec 2 lettres de série est `LLDDLLDDDD`.
+- Les positions 2 (« O ») et 8 (« B ») sont des lettres là où il faut des chiffres : 2 conflits, ce qui est accepté. `KA` est un code d'État (Karnataka).
+- Le sosie chiffre de « O » est « 0 », celui de « B » est « 8 ». Le résultat est `KA03MG2784`, c'est-à-dire la bonne réponse.
 
 **Est-ce que ça aide vraiment ?** On a mesuré avec et sans (tableau plus bas).
-- **5 corrections appliquées : 3 utiles, 1 neutre, 1 nuisible.**
-- Les 3 utiles réparent toutes des plaques indiennes : Cars39 (BB → 88), Cars212 (B → 8) et Cars97 (D → 0).
-- La nuisible touche une plaque fantaisie américaine **déjà mal découpée** (Cars6), qui était fausse de toute façon.
+- **Segmentation version 2 : 3 corrections appliquées, 3 utiles, 0 nuisible.** Elles réparent des plaques indiennes : Cars219 (O → 0, B → 8), Cars24 (I → 1) et Cars97 (O → 0 ; cette plaque reste fausse à cause d'un M lu H).
+- **Avec la version 1 : 5 corrections, 3 utiles, 1 neutre, 1 nuisible.** La nuisible touchait une plaque fantaisie américaine **déjà mal découpée** (Cars6), qui était fausse de toute façon.
 
 La correction est donc **activée par défaut**. Une première version sans la règle des sosies changeait aussi des caractères absurdes (un J en 2, un 9 en D) : la règle 4 a été ajoutée pour l'empêcher.
 
@@ -978,7 +1069,7 @@ La correction est donc **activée par défaut**. Une première version sans la r
 
 **Trois mesures :**
 - **La distance d'édition** (Levenshtein) : le nombre minimal de caractères à ajouter, supprimer ou remplacer pour passer de la lecture à la vérité. Par exemple, `11H01BB550` contre `MH01BB550` donne 2 : on remplace le premier « 1 » par « M » et on supprime le second « 1 ».
-- **La précision par caractère** = 1 − (somme des distances / nombre de vrais caractères). Par exemple, 27 erreurs sur 176 caractères donnent 1 − 27/176 = 0,847.
+- **La précision par caractère** = 1 − (somme des distances / nombre de vrais caractères). Par exemple, 18 erreurs sur 176 caractères donnent 1 − 18/176 = 0,898.
 - **Le pourcentage de plaques entièrement correctes** : c'est la mesure la plus exigeante, car une seule erreur suffit à rater la plaque.
 
 **La cause de chaque échec**, dans cet ordre :
@@ -988,23 +1079,27 @@ La correction est donc **activée par défaut**. Une première version sans la r
 
 ### 4.3 Résultats PROVISOIRES
 
-Commande : `python -m src.recognize --evaluate --source provisional` (environ 5 secondes).
+Commande : `python -m src.recognize --evaluate --source provisional` (environ 5 secondes). Segmentation version 2.
 
 | | Plaques | Précision par caractère | Plaques entièrement correctes | Distance d'édition moyenne |
 |---|---|---|---|---|
-| Sans correction par format | 24 | 0,835 | 11 (45,8 %) | 1,21 |
-| **Avec correction par format** | 24 | **0,847** | **14 (58,3 %)** | **1,12** |
-| Plaques bien découpées seulement | 16 | 0,983 | 14 (87,5 %) | 0,12 |
+| Sans correction par format | 24 | 0,875 | 14 (58,3 %) | 0,92 |
+| **Avec correction par format** | 24 | **0,898** | **16 (66,7 %)** | **0,75** |
+| Plaques bien découpées seulement | 20 | 0,966 | 16 (80,0 %) | 0,25 |
+| *Rappel : segmentation version 1, avec correction* | 24 | 0,847 | 14 (58,3 %) | 1,12 |
 
-**Causes des 10 échecs :**
+**Causes des 8 échecs :**
 - **détection : 0**. Toutes les plaques lisibles sont trouvées. 10 vraies plaques de val ne sont jamais détectées, mais elles sont toutes illisibles (trop petites ou floues), donc hors de cette évaluation.
-- **segmentation : 8**. C'est **le maillon faible**. Exemples :
-  - un « M » coupé en deux « 1 » (Cars148 : `11H01BB550`) ;
-  - la bande bleue européenne prise pour un caractère (Cars163, Cars85 : un caractère en trop au début) ;
-  - une plaque inclinée ou très petite (Cars311).
-- **classification : 2**. Un « 1 » de plaque américaine lu « 2 » (`145` → `245`) et un « W » lu « N » (`LAWYER` → `LANYER`), tous deux dans des polices inhabituelles.
+- **segmentation : 4**, contre 8 avec la version 1. Il reste :
+  - le « M » coupé en deux « 1 » (Cars148 : `11H016B550`), que la version 2 ne recolle pas (étape 2e, amélioration 5) ;
+  - un morceau en trop sur TN19S4523 (Cars226) ;
+  - deux plaques fantaisie ou décorées (P3RVP, la plaque de Virginie 80211N).
+- **classification : 4**, contre 2 avec la version 1. Les plaques que la version 2 découpe maintenant correctement révèlent les erreurs du classifieur :
+  - un « M » étroit lu « H » sur deux plaques indiennes (`HH15BD8877`, `KA05HG1909`) ;
+  - « N » lu « M » et « A » lu « 1 » sur la petite plaque penchée TN21AT8349 ;
+  - un « 1 » lu « 7 » (`7CDAF`).
 
-**En résumé :** quand le découpage est bon, la chaîne lit **14 plaques sur 16 parfaitement** (98 % des caractères). Le prochain gain viendra donc de la **segmentation**, pas du classifieur.
+**En résumé :** quand le découpage est bon, la chaîne lit **16 plaques sur 20 parfaitement** (97 % des caractères). Les échecs se partagent maintenant **à égalité entre segmentation et classification**. La prochaine cible est le « M » étroit lu « H ». Les vraies annotations, qui apporteront plus d'exemples de M, devraient aider.
 
 ![Plaques réussies](images/provisoire/plaques_reussies.jpg)
 

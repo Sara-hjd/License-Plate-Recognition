@@ -27,7 +27,7 @@ Chaque entrée indique **ce qui a été décidé**, **pourquoi**, et **les autre
   - **illisibles** (63), **hors latin** (10), **pas une plaque** (19) : il n'y a pas de texte à apprendre.
   - **fantaisie stylisées** (7) : PRENUP (symbole), KLBOSS (lettre masquée), MH31EARSS et MH04CM4141 (police décorative), ROY9 (×2), PETES et DRUNK (trop petits). Les 14 fantaisie **parfaitement lisibles** sont gardées : ce sont de vrais caractères utiles.
   - **une référence** : IM4U555, à cause d'une hésitation I/1.
-- **Résultat :** 107 plaques gardées, dont 65 bien découpées, soit 475 caractères.
+- **Résultat :** 107 plaques gardées. Avec la segmentation version 1, 65 étaient bien découpées (475 caractères) ; avec la version 2 (section D), c'est 78 (572 caractères).
 - **Autres options :** tout garder, hésitations comprises. On aurait eu plus d'exemples, mais des étiquettes fausses et un test peu fiable.
 
 ### A4. Limite assumée
@@ -75,8 +75,8 @@ Chaque entrée indique **ce qui a été décidé**, **pourquoi**, et **les autre
 - **Pourquoi :** ce sont les plages classiques. Tout s'entraîne en moins de 15 secondes sur CPU.
 
 ### B7. Choix du modèle final sur la validation croisée, jamais sur le test
-- **Résultat provisoire :** SVM + pixels bruts + augmentation + synthétiques (CV 0,900, test 0,948).
-- SVM + HOG est à égalité en validation croisée (0,894, l'écart est inférieur à l'écart-type) et meilleure sur le test (0,974). On garde pourtant la règle : **le test ne sert pas à choisir**. Avec les vraies annotations, le choix pourra s'inverser.
+- **Résultat provisoire, segmentation version 1 :** SVM + pixels bruts + augmentation + synthétiques (CV 0,900, test 0,948). SVM + HOG était à égalité en validation croisée (0,894) et meilleure sur le test (0,974). On a pourtant gardé la règle : **le test ne sert pas à choisir**.
+- **Avec la segmentation version 2 :** le choix s'est inversé. SVM + HOG obtient 0,894 en CV et 0,939 au test, contre 0,870 pour SVM + pixels. Les écarts restent inférieurs à l'écart-type : pixels et HOG se valent, et le modèle choisi peut encore changer avec les vraies annotations. C'est attendu, et sans conséquence, puisque le choix est automatique.
 
 ---
 
@@ -84,11 +84,12 @@ Chaque entrée indique **ce qui a été décidé**, **pourquoi**, et **les autre
 
 ### C1. Correction par format de pays : activée par défaut
 - **Décision :** formats indien (`LL D{1,2} L{0,3} DDDD`, avec un code d'État valide) et britannique (`LLDDLLL`). La correction ne s'applique que si **au plus 2 positions** ont le mauvais type, seulement vers un **sosie** (0↔O/D/Q, 1↔I/L/J/T, 8↔B, 5↔S, 2↔Z, 6↔G, 4↔A, 7↔T), et jamais en cas d'égalité entre deux corrections. Parmi les sosies, on prend celui auquel le classifieur donne le meilleur score.
-- **Mesure :**
+- **Mesure (segmentation version 1) :**
   - sans correction : 11 plaques exactes sur 24 ;
   - avec correction : 14 sur 24 ;
   - précision par caractère : 0,835 → 0,847 ;
   - 5 corrections appliquées : 3 utiles, 1 neutre, 1 nuisible (sur une plaque déjà mal découpée).
+- **Mesure (segmentation version 2) :** 14 → 16 plaques exactes ; précision par caractère 0,875 → 0,898 ; 3 corrections appliquées, toutes utiles. La décision est confirmée.
 - **Pourquoi la règle des sosies :** la première version, sans elle, transformait un J en 2 ou un 9 en D sur des plaques mal découpées.
 - **Biais :** la décision de garder la correction a été prise en regardant ces mêmes 24 plaques. Les règles reposent sur les formats officiels et non sur ces plaques, mais il faudra **revérifier avec les vraies annotations**.
 - **Autres options :**
@@ -120,7 +121,57 @@ Chaque entrée indique **ce qui a été décidé**, **pourquoi**, et **les autre
 
 ---
 
-## D. Rappel des décisions antérieures (déjà validées ensemble)
+## D. Segmentation version 2
+
+### D1. Méthode : une amélioration à la fois, trois mesures
+- **Décision :** chaque amélioration est une option (`SegOptions` dans `src/segment_chars.py`). Elle est mesurée seule puis combinée, de trois façons :
+  - le nombre exact de caractères sur la référence (43 plaques) ;
+  - le même compte sur les plaques provisoires valides (107 plaques, qui n'ont pas servi à régler la segmentation) ;
+  - la chaîne complète provisoire (24 plaques de val), réentraînée, puis avec le classifieur de la version 1 fixé pour isoler l'effet du découpage.
+- **Règle de choix :** on ne garde une amélioration que si elle aide sur les comptes **et** sur la précision par caractère de la chaîne. Le nombre de plaques exactes (sur 24) bouge d'une plaque d'un entraînement à l'autre : il n'est pas utilisé seul.
+- **Commande :** `python -m src.segment_chars --ablation` refait le tableau.
+
+### D2. Retenu : écarter les bords pris pour des « 1 »
+- **Mesure :** référence 31 → 36 (aucune perdue) ; provisoires 65 → 75 (+11, −1) ; précision par caractère de la chaîne 0,847 → 0,881.
+- **Règle :** au plus 2 boîtes retirées à chaque extrémité. Une boîte est retirée :
+  - si elle est beaucoup plus colorée que les caractères (+60 de saturation : bande bleue, cadre rouge) ;
+  - ou si c'est une barre fine (largeur < 0,45 × hauteur) **isolée** (écart > 2 × l'écart habituel) **et** soit mal alignée (> 15 % par rapport à la droite des autres caractères), soit plus fine que leur trait.
+- **Pourquoi plusieurs indices ensemble :** chacun pris seul retirait de vrais caractères. Le « 1 » final de VHB431 est isolé, et le « N » de NL60LXB aussi. Ils sont gardés, car alignés et de trait normal.
+- **Autres options :** une règle sur la couleur seule (rate les bords noirs du cadre) ; supprimer toute barre en bout de plaque (supprimerait les vrais « 1 » et « I »).
+
+### D3. Retenu : séparer les caractères collés
+- **Mesure :** seule, référence +1 et provisoires +3, sans aucune perte. Combinée aux bords, c'est la meilleure précision par caractère (0,898 réentraînée, 0,892 avec le classifieur fixé). Elle fait passer les échecs de segmentation de 5 à 4.
+- **Règle :** une tache de la bonne hauteur et ≥ 1,6 × la largeur normale est coupée en 2, puis 3 ou 4 morceaux, seulement si chaque coupe tombe dans un creux de la projection verticale (< 35 % de l'encre d'une colonne normale). Il faut au moins 3 caractères pour estimer la largeur normale.
+- **Pourquoi les creux :** la première version, avec un découpage régulier, coupait « HM » en 3 et découpait le cadre de « V·8 » (+5/−3). Avec les creux, c'est +3/−0.
+
+### D4. Non retenus
+- **Redressement des plaques penchées :** l'angle est bien estimé (moins de 1° résiduel), mais cela n'ajoute aucune plaque au bon compte et fait baisser la précision par caractère (0,898 → 0,875 réentraînée, 0,892 → 0,864 avec le classifieur fixé). Nos plaques penchées échouent surtout parce que leurs caractères sont collés ou trop petits. La rotation abîme un peu les caractères droits.
+- **Effacer les longs traits du cadre :** nuisible (référence 31 → 27, provisoires −17), car cela coupe des morceaux de caractères.
+- **Recoller un caractère coupé en deux :** sur nos données, le « M » coupé de MH01BB550 et le vrai « 11 » de AFR2011 ont la même largeur réunie (1,38 contre 1,30) et le même écart. La présence d'encre entre les morceaux n'est pas fiable non plus. Avec seulement 2 cas sur 150 plaques, une règle ferait plus de mal que de bien.
+- **Plaques sur deux lignes :** la cohérence des hauteurs ligne par ligne est sans effet. Abaisser la hauteur minimale à 10 % fait perdre 1 à 3 plaques. Les petits caractères de la ligne du haut sont sous le seuil, et certaines mises en page mélangent les lignes. Ce n'est pas faisable simplement : on s'arrête là.
+- Ces options restent dans le code, **désactivées**, pour pouvoir refaire la comparaison.
+
+### D5. Compatibilité avec les annotations déjà faites : version enregistrée
+- **Constat :**
+  - 77 recadrages sur 477 changent de nombre de caractères, et aucun ne garde le même nombre avec des boîtes différentes ;
+  - parmi les plaques dont on a une lecture, **8 recadrages (4 plaques : 9214, MCB025, POOSILVR, P018299)** avaient le bon compte en version 1 et ne l'ont plus. Dans les 4 cas, le compte était juste **par chance**, avec des boîtes fausses : les règles d'annotation demandaient de les refuser ;
+  - 33 recadrages font le chemin inverse.
+- **Décision :** une colonne `segmentation` (la version affichée) est ajoutée dans les fichiers d'annotation. `build_char_dataset` redécoupe chaque plaque avec **sa** version, et une ligne sans colonne vaut version 1.
+  - Ainsi, **aucune plaque déjà annotée n'est écartée**, et ses caractères sont identiques au pixel près, ce qui a été vérifié par un test sur un fichier simulé.
+  - L'outil montre une plaque déjà validée avec la segmentation de sa validation.
+  - Un filtre « Segmentation améliorée » propose de revalider les plaques mal découpées en version 1 que la version 2 découpe au bon nombre.
+- **Autres options :**
+  - tout redécouper en version 2 : on perdrait les plaques dont le compte change, avec un risque de lettres décalées ;
+  - obliger à réannoter : du travail inutile pour toutes les plaques dont le découpage ne change pas.
+
+### D6. Correction de reproductibilité de l'augmentation
+- **Constat :** une même configuration donnait 16 ou 17 plaques exactes selon l'ordre d'exécution des scripts. Importer ultralytics change le nombre de threads d'OpenCV, et la rotation et le redimensionnement d'OpenCV ne donnent pas exactement les mêmes pixels selon ce réglage.
+- **Décision :** l'augmentation et les synthétiques s'exécutent avec OpenCV sur un thread fixe (`single_thread_opencv`). Le résultat est maintenant identique dans tous les cas, ce qui a été vérifié.
+- **Conséquence :** les comparaisons de la section D ont été refaites après cette correction, chaque configuration dans son propre processus.
+
+---
+
+## E. Rappel des décisions antérieures (déjà validées ensemble)
 
 - **Prétraitement :** 320x320 en letterbox (sans déformer la plaque) ; ouverture/fermeture testées puis désactivées pour YOLO (noyau 1).
 - **Détecteur :** YOLOv8n sur CPU, entraîné sur un découpage **par groupes de copies** (md5 + dHash). mAP50 = 0,908 sur 60 photos uniques de val.
@@ -131,5 +182,5 @@ Chaque entrée indique **ce qui a été décidé**, **pourquoi**, et **les autre
   - filtrage des contours ;
   - tri en lignes par chevauchement vertical.
 
-  Résultat : 72 % de découpages exacts sur les 43 plaques de référence.
+  Résultat : 72 % de découpages exacts sur les 43 plaques de référence en version 1, 86 % en version 2 (section D).
 - **Annotation :** outil Streamlit à deux annotatrices, règles strictes (refuser une plaque si un caractère est mal découpé). Les propositions de lecture sont **toujours « à vérifier »**, jamais validées automatiquement.

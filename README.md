@@ -7,7 +7,7 @@ Projet universitaire de vision par ordinateur : à partir d'une image de voiture
 - **Explications pas à pas** (notions, exemples chiffrés, lecture des résultats) : [docs/explications.md](docs/explications.md).
 - **Où en est-on ?** [docs/resume_avancement.md](docs/resume_avancement.md) ; **pourquoi ces choix ?** [docs/journal_decisions.md](docs/journal_decisions.md).
 
-> **Résultats actuels PROVISOIRES** (annotations non relues) : 94,8 % des caractères de test bien reconnus (SVM) ; sur la chaîne complète, 14 plaques de val sur 24 lues sans aucune erreur (58 %), et 14 sur 16 quand le découpage est bon.
+> **Résultats actuels PROVISOIRES** (annotations non relues, segmentation version 2) : 93,9 % des caractères de test bien reconnus (SVM + HOG) ; sur la chaîne complète, 16 plaques de val sur 24 lues sans aucune erreur (67 %, 89,8 % des caractères), et 16 sur 20 quand le découpage est bon.
 
 ## Auteures
 
@@ -27,7 +27,7 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 | Phase | Contenu | Fichiers |
 |---|---|---|
 | **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement). Ouverture puis fermeture morphologique (OpenCV), appliquées surtout à la plaque binarisée en pleine résolution, avant la segmentation | `src/preprocessing.py` |
-| **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation adaptative (comparée à Otsu), `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
+| **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation adaptative (comparée à Otsu), `findContours`, filtrage par ratio hauteur/largeur et par aire, puis (version 2) séparation des caractères collés et retrait des bandes / bords de cadre pris pour des « 1 », tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
 | **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV` + `GroupKFold`) comparés sur deux types de features : **pixels bruts** (20x20, proportions gardées) et **HOG** (skimage). Classes rares complétées par augmentation et caractères synthétiques (train uniquement) | `src/build_char_dataset.py`, `src/features.py`, `src/augment.py`, `src/train_classifier.py` |
 | **4. Inférence** | Image → chaîne alphanumérique complète de la plaque, correction lettre/chiffre selon le format (Inde, Royaume-Uni), évaluation sur les photos de val | `src/recognize.py`, `src/run_all.py` |
 
@@ -147,6 +147,7 @@ python -m src.detect_plate --split all     # recadre les plaques des 433 images
 python -m src.segment_chars                # + histogramme et galeries dans outputs/
 python -m src.segment_chars --compare      # comparaison Otsu / adaptatif sur la référence
 python -m src.segment_chars --plate data/plates/all/Cars0_0.png   # figure étape par étape
+python -m src.segment_chars --ablation     # mesure chaque amélioration de la segmentation (version 2)
 ```
 
 ## Annotation des caractères (semi-automatique)
@@ -164,6 +165,8 @@ Pour chaque plaque, tapez son texte puis `Entrée`. Si le nombre de lettres corr
 - Une seule copie par groupe d'images identiques est proposée : le texte est recopié sur les autres copies à la fusion.
 - **Toutes les plaques sont pré-remplies** avec le statut « à vérifier » : les 43 plaques de la référence et 289 propositions de lecture (`annotations/plates_proposals.csv` : texte proposé, statut proposé comme « illisible » ou « fantaisie », hésitations O/0, I/1, B/8, S/5). Rien n'est validé tant que vous n'avez pas cliqué ; une plaque déjà traitée n'est jamais écrasée.
 - Commencez par le filtre **« Hésitations »** (barre latérale) : les plaques dont un caractère est ambigu.
+- Filtre **« Segmentation améliorée »** : plaques déjà validées avec un mauvais découpage que la segmentation version 2 découpe au bon nombre de caractères ; revalidez-les pour qu'elles servent à l'apprentissage.
+- La version de la segmentation affichée est enregistrée avec chaque plaque (colonne `segmentation`, vide = version 1) : le dataset redécoupe chaque plaque avec **sa** version, donc rien de ce qui est déjà annoté n'est perdu après une mise à jour du code.
 - Pour partager le travail, commitez votre fichier `annotations/plates_<annotateur>.csv`, puis fusionnez les deux :
 
 ```bash
@@ -213,7 +216,7 @@ python -m src.augment               # figure de l'augmentation -> docs/images/au
 ## Phase 4 : de la photo au texte
 
 ```bash
-python -m src.recognize --image data/raw/images/Cars39.png     # démo : affiche la photo avec la boîte et le texte
+python -m src.recognize --image data/raw/images/Cars111.png    # démo : affiche la photo avec la boîte et le texte
                                                                # (--no-show : enregistre seulement dans outputs/)
 python -m src.recognize --evaluate --source provisional        # évaluation sur les photos de val
 python -m src.run_all --source provisional                     # étapes 3 + 4 d'un coup (provisoire)
@@ -231,12 +234,13 @@ python -m src.run_all --source annotations                     # idem, quand l'a
 - [x] Conversion VOC → YOLO + split 80/20 + `data.yaml` + vérification
 - [x] Phase 2a : entraînement et évaluation YOLOv8n, détection et recadrage des plaques
 - [x] Phase 2b : segmentation des caractères (72 % des plaques de référence avec le bon nombre de caractères, 86 % à ±1)
+- [x] Segmentation version 2 : bandes / bords de cadre écartés, caractères collés séparés (86 % de la référence exacte ; échecs de segmentation de la chaîne : 8 → 4)
 - [x] Split train/val par groupe de copies (136 images en double) et réentraînement de YOLO (mAP50 = 0,91 sur 60 photos uniques)
 - [x] Outil d'annotation semi-automatique + fusion
 - [ ] Annotation des plaques (Sara + Marwa)
 - [x] Pré-remplissage de toutes les plaques (propositions « à vérifier »)
 - [x] Phase 3 : code du dataset de caractères, features (pixels bruts / HOG), K-NN / SVM (testé sur la référence)
-- [x] Annotations provisoires + classes rares (augmentation, synthétiques) + entraînement provisoire (SVM : 94,8 % des caractères de test)
-- [x] Phase 4 : pipeline de bout en bout, correction par format, évaluation, démo, `run_all` (provisoire : 58 % de plaques exactes)
+- [x] Annotations provisoires + classes rares (augmentation, synthétiques) + entraînement provisoire (SVM : 93,9 % des caractères de test)
+- [x] Phase 4 : pipeline de bout en bout, correction par format, évaluation, démo, `run_all` (provisoire : 67 % de plaques exactes)
 - [ ] Relancer `python -m src.run_all --source annotations` sur les annotations validées et mettre à jour les résultats
-- [ ] Améliorer la segmentation (cause de 8 échecs sur 10)
+- [ ] (optionnel) « M » étroit lu « H », « M » coupé en deux, plaques sur deux lignes
