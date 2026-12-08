@@ -123,3 +123,50 @@ def synth_chars(rng: np.random.Generator, per_class: int = SYNTH_PER_CLASS, size
             X.append(augment_char(normalize_char(mask, size), rng)); y.append(c)
     used = [Path(f).stem for f in fonts] or ["OpenCV Hershey Simplex", "OpenCV Hershey Duplex"]
     return np.stack(X), np.array(y), used
+
+
+# --------------------------------------------------------------------------- #
+# Figure explicative
+# --------------------------------------------------------------------------- #
+def figure(dataset: Path, out: Path, labels: tuple[str, ...] = ("7", "K", "W"), n_aug: int = 6,
+           synth_labels: str = "0O8BQZ2S5") -> Path:
+    """Ligne par caractère : un vrai exemple puis n_aug variantes ; dernière ligne : synthétiques."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    d = np.load(dataset)
+    X, y, split = d["X"], d["y"], d["split"]
+    rng = np.random.default_rng(0)
+    rows = len(labels) + 1
+    cols = max(n_aug + 1, len(synth_labels))
+    fig, axes = plt.subplots(rows, cols, figsize=(cols * 0.95, rows * 1.15))
+    for ax in axes.ravel():
+        ax.axis("off")
+    for r, c in enumerate(labels):
+        i = int(np.flatnonzero((y == c) & (split == "train"))[0])
+        axes[r, 0].imshow(X[i], cmap="gray")
+        axes[r, 0].set_title(f"vrai « {c} »", fontsize=8)
+        for k in range(n_aug):
+            axes[r, k + 1].imshow(augment_char(X[i], rng), cmap="gray")
+            axes[r, k + 1].set_title("augmenté", fontsize=7, color="#555")
+    xs, ys, fonts = synth_chars(rng, 1, X.shape[1], list(synth_labels))
+    for k, (img, c) in enumerate(zip(xs, ys)):
+        axes[-1, k].imshow(img, cmap="gray")
+        axes[-1, k].set_title(f"synth. « {c} »", fontsize=7, color="#555")
+    fig.suptitle("Augmentation (rotation, échelle, décalage, épaisseur) et caractères synthétiques", fontsize=9)
+    fig.tight_layout()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=110)
+    plt.close(fig)
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+    from src.paths import CHARS_DIR, ROOT
+    p = argparse.ArgumentParser(description="Figure d'exemples d'augmentation et de caractères synthétiques.")
+    p.add_argument("--dataset", type=Path, default=CHARS_DIR / "dataset_provisional.npz")
+    p.add_argument("--out", type=Path, default=ROOT / "docs" / "images" / "augmentation_example.png")
+    a = p.parse_args()
+    print(figure(a.dataset, a.out))

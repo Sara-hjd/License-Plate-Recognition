@@ -697,10 +697,11 @@ Trois scripts :
 ```bash
 python -m src.build_char_dataset     # 1. fusion des annotations -> dataset de caractères 20x20
 python -m src.train_classifier       # 2. K-NN / SVM x pixels / HOG, réglage, évaluation, sauvegarde
+python -m src.augment                # figure de l'augmentation (docs/images/augmentation_example.png)
 python -m src.features --figure      # figure explicative de HOG (docs/images/hog_example.png)
 ```
 
-> **Statut actuel :** l'annotation n'est pas finie. Le code a été testé de bout en bout sur les **43 plaques de référence seulement** (`--source reference`). Avec si peu de données, les scores obtenus **ne veulent rien dire** : ils servent uniquement à vérifier que tout s'exécute. Les vrais résultats seront ajoutés après l'annotation.
+> **Statut actuel : résultats PROVISOIRES.** L'annotation n'est pas finie. En attendant, on a entraîné et évalué toute la chaîne sur des **annotations provisoires** (`--source provisional`, section 3.10) : ce sont les propositions de lecture qui n'avaient **aucune hésitation**, pas encore relues par Sara et Marwa. Les chiffres des sections 3.12 et 4 donnent un **ordre de grandeur**, pas les résultats finaux. Quand l'annotation sera finie, une seule commande refait tout : `python -m src.run_all --source annotations`.
 
 ### 3.1 Construire le dataset de caractères
 
@@ -723,7 +724,7 @@ Exemple chiffré : un « 1 » découpé fait 100 px de haut et 25 px de large. L
 
 Le script vérifie qu'aucun groupe n'est à cheval (`groupes à cheval : 0`).
 
-**Répartition des classes et classes rares.** Le script affiche le nombre de caractères par classe (train / test) et produit `outputs/char_dataset_<source>_classes.png`. Une classe avec **moins de 10 exemples d'entraînement** est dite « rare » : K-NN et SVM la reconnaîtront mal. Sur les plaques, certaines lettres sont rares (Q, O, I, Z…), et les chiffres sont beaucoup plus fréquents que les lettres. On regardera cette répartition sur les **vraies** annotations avant de décider d'une solution (augmentation de données, caractères synthétiques ou regroupement de classes).
+**Répartition des classes et classes rares.** Le script affiche le nombre de caractères par classe (train / test) et produit `outputs/char_dataset_<source>_classes.png`. Une classe avec **moins de 10 exemples d'entraînement** est dite « rare » : K-NN et SVM la reconnaîtront mal. Sur les plaques, certaines lettres sont rares (Q, O, I, Z…), et les chiffres sont beaucoup plus fréquents que les lettres. La solution retenue (augmentation de données et caractères synthétiques, sur le train uniquement) est expliquée en section 3.11.
 
 ### 3.2 Première description : les pixels bruts
 
@@ -796,7 +797,7 @@ K-NN n'a **rien à apprendre** : il garde toute la base en mémoire, et tout le 
 1. Pour chacune des 4 combinaisons, GridSearchCV garde ses meilleurs hyperparamètres (meilleure moyenne en validation croisée).
 2. Le **meilleur des 4** est choisi sur ce score de validation croisée, **jamais sur le test**.
 3. On mesure les 4 combinaisons sur le **test**. L'**accuracy** est la part de caractères bien reconnus : 180 bons sur 200 donnent 0,90.
-4. Le meilleur modèle est sauvegardé avec `joblib` dans `models/char_classifier.joblib`. Le fichier contient le modèle (mise à l'échelle comprise), le type de description (pixels ou HOG), la taille 20x20 et les réglages HOG : l'étape 4 aura tout ce qu'il faut pour décrire un nouveau caractère exactement de la même façon.
+4. Le meilleur modèle est sauvegardé avec `joblib` dans `models/char_classifier.joblib` (`models/char_classifier_provisional.joblib` pour la source provisoire). Le fichier contient le modèle (mise à l'échelle comprise), le type de description (pixels ou HOG), la taille 20x20 et les réglages HOG : l'étape 4 aura tout ce qu'il faut pour décrire un nouveau caractère exactement de la même façon.
 
 ### 3.8 Comment lire les résultats
 
@@ -816,3 +817,215 @@ Sur les 43 plaques de référence :
 - le tableau, la matrice de confusion, les paires confondues, la galerie d'erreurs et le modèle sauvegardé sont bien produits.
 
 **Aucune conclusion n'est à tirer des scores obtenus** : 36 caractères de test venant de 4 photos, et 29 classes sur 36 avec moins de 10 exemples, c'est beaucoup trop peu. La comparaison K-NN / SVM et pixels / HOG se fera sur les vraies annotations.
+
+### 3.10 Les annotations provisoires (en attendant l'annotation définitive)
+
+**Pourquoi ?** Pour avancer sur les étapes 3 et 4 sans attendre la fin de l'annotation. Le script `python -m src.provisional_annotations` construit `annotations/plates_provisional.csv` (fichier séparé : **`plates_sara.csv` et `plates_marwa.csv` ne sont jamais modifiés**).
+
+**Ce qui est gardé** (par ordre de priorité) :
+1. les plaques déjà terminées par Sara ou Marwa, s'il y en a (lecture seule) ;
+2. les **propositions de lecture** (`plates_proposals.csv`) lues **sans hésitation**, ainsi que les plaques « fantaisie » (plaques personnalisées comme `LAWYER`) dont chaque caractère est parfaitement lisible ;
+3. les lectures de référence des pays dont le format officiel permet de trancher O/0 ou I/1 (Inde, Royaume-Uni…).
+
+**Ce qui est exclu :** toute proposition avec une hésitation (« B ou 8 ? »), les plaques illisibles, hors alphabet latin, « pas une plaque », et les fantaisie stylisées (symbole, lettre masquée, police décorative). Le texte d'une plaque est ensuite recopié sur ses copies (même photo en double).
+
+**Résultat :** sur 332 plaques, **107 sont gardées** (78 propositions et 29 références). Les exclusions se répartissent ainsi :
+- 112 avec une hésitation ;
+- 63 illisibles ;
+- 19 qui ne sont pas des plaques ;
+- 10 hors alphabet latin ;
+- 7 fantaisie stylisées ;
+- 14 références écartées.
+
+Parmi les 107 plaques gardées, 65 sont bien découpées (`segmentation_ok = 1`) : elles donnent **475 caractères**, 359 en train (49 photos) et 116 en test (16 photos).
+
+**La limite à garder en tête :** ces étiquettes n'ont pas été relues. Quelques-unes sont sûrement fausses (un « 9 » cassé en deux, un « M » coupé). Toutes les figures et tous les tableaux qui en viennent portent la mention **« PROVISOIRE — annotations non relues »**.
+
+### 3.11 Les classes rares : augmentation et caractères synthétiques
+
+![Augmentation et synthétiques](images/augmentation_example.png)
+
+**Le constat** (`outputs/char_dataset_provisional_classes.png`) :
+
+![Répartition des classes](images/provisoire/classes.png)
+
+- les chiffres sont fréquents (le « 1 » a 31 exemples d'entraînement), les lettres beaucoup moins ;
+- **21 classes sur 36 ont moins de 10 exemples** d'entraînement (F en a 1, Z 1, I 3) ;
+- **Q n'apparaît jamais** (Q est souvent interdit sur les plaques, car trop proche de O et 0).
+
+Avec 1 seul « F », K-NN ne peut reconnaître un « F » que s'il ressemble à celui-là ; et un classifieur ne peut **jamais** répondre « Q » s'il n'en a jamais vu.
+
+**Les deux remèdes, utilisés seulement pour l'entraînement :**
+1. **Augmentation de données** (`src/augment.py`) : à partir d'un vrai caractère, on fabrique des variantes plausibles :
+   - une rotation de −7° à +7°, comme une plaque un peu penchée ;
+   - un changement d'échelle de 0,9 à 1,1 et un décalage de ±1 pixel, comme un découpage un peu différent ;
+   - un trait un peu plus épais ou plus fin.
+
+   On complète chaque classe jusqu'à **40 exemples**. Exemple : le « F » (1 vrai exemple) reçoit 39 variantes, et le « 1 » (31 exemples) en reçoit 9. Cela fait 1 041 exemples augmentés en tout.
+2. **Caractères synthétiques** : on **dessine** les 36 caractères avec des polices proches de celles des plaques (DIN, Arial Narrow, Tahoma… selon les polices présentes sur l'ordinateur). On les traite ensuite exactement comme un vrai caractère (binarisation, carré centré 20x20) et on leur ajoute une petite variation. Il y a 20 synthétiques par classe, soit 720 en tout. C'est **le seul moyen d'avoir des « Q »**.
+
+**Pourquoi pas autre chose ?**
+- **Regrouper O, 0 et Q** dans une seule classe : on perdrait l'information, alors que la correction par format (étape 4) sait justement trancher O/0.
+- **Pondérer les classes rares** : cela ne crée aucun nouvel exemple. Un seul « F » reste un seul « F ».
+
+**La règle d'or : on ne teste que sur du vrai.** Le **test** ne contient que de vrais caractères de photos jamais vues. Pendant la validation croisée, c'est pareil : chaque pli de validation ne contient que de vrais caractères. Une variante augmentée reste du même côté que la photo de son original, sinon on mesurerait le modèle sur le quasi-jumeau d'un exemple qu'il a appris. Les synthétiques, eux, sont toujours du côté apprentissage.
+
+**Choisir sans tricher.** On compare trois variantes de l'entraînement : vrais seuls, + augmentation, + augmentation + synthétiques. Le choix se fait sur le **score de validation croisée**, comme pour les hyperparamètres, jamais sur le test.
+
+### 3.12 Résultats PROVISOIRES
+
+> **PROVISOIRE — annotations non relues.** Ordre de grandeur seulement.
+
+Commande : `python -m src.train_classifier --source provisional` (environ 15 secondes).
+
+**Comparaison des variantes d'entraînement** (meilleure des 4 combinaisons pour chaque variante) :
+
+| Variante | Exemples d'apprentissage | Meilleure accuracy CV | Accuracy test correspondante |
+|---|---|---|---|
+| vrais caractères seuls | 359 | 0,866 (SVM + HOG) | 0,888 |
+| + augmentation | 1 400 | 0,880 (SVM + HOG) | 0,897 |
+| + augmentation + synthétiques | 2 120 | **0,900** (SVM + pixels) | **0,948** |
+
+**Les 4 combinaisons avec la variante retenue (augmentation + synthétiques) :**
+
+| Classifieur | Features | Accuracy CV (± écart-type) | Accuracy test | Meilleurs hyperparamètres |
+|---|---|---|---|---|
+| K-NN | pixels bruts | 0,777 (± 0,044) | 0,897 | k = 3, pondéré par la distance |
+| **SVM** | **pixels bruts** | **0,900 (± 0,034)** | **0,948** | noyau rbf, C = 10, gamma = scale |
+| K-NN | HOG | 0,855 (± 0,028) | 0,922 | k = 3, pondéré par la distance |
+| SVM | HOG | 0,894 (± 0,033) | 0,974 | noyau rbf, C = 100, gamma = 0,001 |
+
+**Ce qu'on peut en dire :**
+- **La SVM bat nettement K-NN** (0,90 contre 0,78 à 0,86 en validation croisée). K-NN dépend d'un seul ou de quelques exemples proches, alors que la SVM apprend une frontière à partir de tous les exemples.
+- **Les synthétiques aident** : +3 à +4 points en validation croisée par rapport aux vrais seuls, et ils rendent possible la classe Q.
+- **Pixels ou HOG avec la SVM : égalité.** 0,900 contre 0,894 en validation croisée, c'est moins que l'écart-type (± 0,03). Sur le test, HOG fait mieux (113 bons sur 116 contre 110 sur 116), mais 3 caractères d'écart ne prouvent rien. Le modèle retenu est **SVM + pixels**, choisi sur la validation croisée comme prévu.
+- **Le test est un peu meilleur que la validation croisée.** Les 16 photos de test sont peut-être un peu plus faciles, et 116 caractères donnent une marge d'incertitude d'environ ± 4 points.
+
+**Les erreurs sur le test** (6 sur 116) :
+
+![Matrice de confusion](images/provisoire/confusion.png)
+
+![Erreurs](images/provisoire/erreurs_caracteres.png)
+
+- **3 × « 8 » lu « B »** : c'est exactement la confusion prévue dans les règles d'annotation. L'étape 4 la corrige grâce au format indien (la fin d'une plaque indienne est toujours en chiffres).
+- **« 0 » lu « D »** : un 0 étroit et cassé.
+- **« 1 » lu « 2 »** et **« W » lu « N »** : ce sont des caractères de plaques fantaisie, à la police inhabituelle.
+
+---
+
+## Étape 4 — De la photo au texte : la chaîne complète
+
+> **PROVISOIRE — annotations non relues.** Les chiffres de cette étape viennent du classifieur provisoire (section 3.12) et de 24 plaques de test seulement.
+
+### Ce que fait l'étape
+
+`src/recognize.py` enchaîne tout ce qui précède sur une photo :
+
+```
+photo ─► 320x320 (letterbox) ─► YOLOv8n ─► plaque recadrée (+ marge de 25 %)
+      ─► segmentation (contours) ─► chaque caractère en 20x20 ─► SVM ─► « MH15BDBB77 »
+      ─► correction par format de pays ─► « MH15BD8877 »
+```
+
+**La démo :**
+
+```bash
+python -m src.recognize --image data/raw/images/Cars39.png            # ouvre une fenêtre
+python -m src.recognize --image ma_photo.jpg --no-show                # enregistre seulement
+python -m src.recognize --image ma_photo.jpg --no-correction          # sans la correction par format
+```
+
+Le terminal affiche le texte de chaque plaque. L'image annotée (boîte verte + texte + confiance de YOLO) est enregistrée dans `outputs/recognize_<nom>.png`. Si le classifieur utilisé est le provisoire, la mention « PROVISOIRE » est écrite sur l'image.
+
+![Démo sur Cars39](images/provisoire/demo_Cars39.jpg)
+
+Le classifieur utilisé par défaut est `models/char_classifier.joblib` (vraies annotations). S'il n'existe pas encore, c'est `models/char_classifier_provisional.joblib`.
+
+### 4.1 La correction par format de pays
+
+**Le problème.** Le classifieur regarde chaque caractère **seul**. Un « 8 » un peu flou ressemble à un « B », et rien ne lui dit qu'à cette position il ne peut y avoir qu'un chiffre. Sur le test, les 3 erreurs « 8 → B » étaient toutes dans des plaques indiennes.
+
+**L'idée.** Certains pays ont un format fixe. On note L pour une lettre et D pour un chiffre :
+- **Inde** : État (2 lettres) + district (1 ou 2 chiffres) + série (0 à 3 lettres) + numéro (4 chiffres). Par exemple `MH15BD8877` = `LL DD LL DDDD`.
+- **Royaume-Uni** (depuis 2001) : `LLDDLLL`, par exemple `VX54FVL`.
+
+**L'algorithme, prudent exprès :**
+1. Si le texte lu respecte déjà un format, on ne touche à rien.
+2. Sinon, on cherche un format de même longueur où **au plus 2 positions** ont le mauvais type (une lettre là où il faut un chiffre, ou l'inverse). Au-delà, la plaque est sûrement d'un autre pays.
+3. Pour l'Inde, les 2 premières lettres doivent former un vrai code d'État (MH, KL, TN…).
+4. À chaque position fautive, on ne remplace le caractère que par un **sosie** : 0 ↔ O/D/Q, 1 ↔ I/L/J/T, 8 ↔ B, 5 ↔ S, 2 ↔ Z, 6 ↔ G, 4 ↔ A, 7 ↔ T. Parmi les sosies du bon type, on prend celui auquel le classifieur donne le meilleur score.
+5. Si deux formats proposent des corrections différentes, on s'abstient.
+
+**Exemple chiffré : Cars39.** Le classifieur lit `MH15BDBB77`.
+- C'est 10 caractères, de types `LLDDLLLLDD`. Le format indien de 10 caractères avec 2 lettres de série est `LLDDLLDDDD`.
+- Les positions 7 et 8 sont des lettres là où il faut des chiffres : 2 conflits, ce qui est accepté. `MH` est un code d'État (Maharashtra).
+- « B » a un seul sosie chiffre, le « 8 ». Le résultat est `MH15BD8877`, c'est-à-dire la bonne réponse.
+
+**Est-ce que ça aide vraiment ?** On a mesuré avec et sans (tableau plus bas).
+- **5 corrections appliquées : 3 utiles, 1 neutre, 1 nuisible.**
+- Les 3 utiles réparent toutes des plaques indiennes : Cars39 (BB → 88), Cars212 (B → 8) et Cars97 (D → 0).
+- La nuisible touche une plaque fantaisie américaine **déjà mal découpée** (Cars6), qui était fausse de toute façon.
+
+La correction est donc **activée par défaut**. Une première version sans la règle des sosies changeait aussi des caractères absurdes (un J en 2, un 9 en D) : la règle 4 a été ajoutée pour l'empêcher.
+
+*Biais à connaître :* on a décidé de garder la correction en regardant ces mêmes 24 plaques de test. Les règles ont été écrites à l'avance (formats officiels, sosies), donc le biais est faible, mais il faudra le confirmer sur les vraies annotations.
+
+### 4.2 Comment on évalue
+
+**Sur quelles photos ?** Les photos de **validation du détecteur**. Elles n'ont été vues ni par YOLO pendant son entraînement, ni par le classifieur : ses caractères de test viennent de ces mêmes photos. On garde chaque plaque dont le texte est connu (statut « valide »), **copies exclues** pour ne pas compter deux fois la même photo. Avec les annotations provisoires, cela fait **24 plaques et 176 caractères**.
+
+**Comment on relie une lecture à sa vérité ?** On relance toute la chaîne sur la photo, sans rien réutiliser des étapes précédentes. Puis on associe la plaque détectée à la plaque annotée si leurs boîtes se recouvrent bien (IoU ≥ 0,5).
+
+**Trois mesures :**
+- **La distance d'édition** (Levenshtein) : le nombre minimal de caractères à ajouter, supprimer ou remplacer pour passer de la lecture à la vérité. Par exemple, `11H01BB550` contre `MH01BB550` donne 2 : on remplace le premier « 1 » par « M » et on supprime le second « 1 ».
+- **La précision par caractère** = 1 − (somme des distances / nombre de vrais caractères). Par exemple, 27 erreurs sur 176 caractères donnent 1 − 27/176 = 0,847.
+- **Le pourcentage de plaques entièrement correctes** : c'est la mesure la plus exigeante, car une seule erreur suffit à rater la plaque.
+
+**La cause de chaque échec**, dans cet ordre :
+1. **détection** : YOLO ne trouve pas la plaque ;
+2. **segmentation** : le nombre de caractères découpés n'est pas le bon (caractère coupé en deux, bord ou logo pris pour un caractère…) ;
+3. **classification** : le découpage est bon, mais un caractère est mal reconnu.
+
+### 4.3 Résultats PROVISOIRES
+
+Commande : `python -m src.recognize --evaluate --source provisional` (environ 5 secondes).
+
+| | Plaques | Précision par caractère | Plaques entièrement correctes | Distance d'édition moyenne |
+|---|---|---|---|---|
+| Sans correction par format | 24 | 0,835 | 11 (45,8 %) | 1,21 |
+| **Avec correction par format** | 24 | **0,847** | **14 (58,3 %)** | **1,12** |
+| Plaques bien découpées seulement | 16 | 0,983 | 14 (87,5 %) | 0,12 |
+
+**Causes des 10 échecs :**
+- **détection : 0**. Toutes les plaques lisibles sont trouvées. 10 vraies plaques de val ne sont jamais détectées, mais elles sont toutes illisibles (trop petites ou floues), donc hors de cette évaluation.
+- **segmentation : 8**. C'est **le maillon faible**. Exemples :
+  - un « M » coupé en deux « 1 » (Cars148 : `11H01BB550`) ;
+  - la bande bleue européenne prise pour un caractère (Cars163, Cars85 : un caractère en trop au début) ;
+  - une plaque inclinée ou très petite (Cars311).
+- **classification : 2**. Un « 1 » de plaque américaine lu « 2 » (`145` → `245`) et un « W » lu « N » (`LAWYER` → `LANYER`), tous deux dans des polices inhabituelles.
+
+**En résumé :** quand le découpage est bon, la chaîne lit **14 plaques sur 16 parfaitement** (98 % des caractères). Le prochain gain viendra donc de la **segmentation**, pas du classifieur.
+
+![Plaques réussies](images/provisoire/plaques_reussies.jpg)
+
+![Plaques ratées](images/provisoire/plaques_ratees.jpg)
+
+Les sorties détaillées sont dans `outputs/` :
+- `recognize_provisional_results.md` et `.json` : les métriques ;
+- `recognize_provisional_plates.csv` : une ligne par plaque, avec la lecture brute, la lecture corrigée et la cause de l'échec ;
+- `recognize_provisional_successes.png` et `recognize_provisional_failures.png` : les galeries.
+
+### 4.4 Tout refaire en une commande
+
+```bash
+python -m src.run_all --source provisional     # maintenant (résultats PROVISOIRES)
+python -m src.run_all --source annotations     # quand plates_sara.csv et plates_marwa.csv seront finis
+```
+
+Le script enchaîne :
+1. la vérité par plaque : fusion des deux fichiers d'annotation, ou annotations provisoires ;
+2. le dataset de caractères ;
+3. les classifieurs (4 combinaisons × 3 variantes d'entraînement, choix en validation croisée) ;
+4. l'évaluation de la chaîne complète.
+
+Il affiche un résumé à la fin, en environ 15 secondes. Le détecteur et les recadrages des étapes 1 et 2 ne sont pas refaits : ils sont déjà dans `models/yolov8n_plate.pt` et `data/plates/`.

@@ -5,6 +5,9 @@ Projet universitaire de vision par ordinateur : à partir d'une image de voiture
 - **Dataset** : [Car License Plate Detection](https://www.kaggle.com/datasets/andrewmvd/car-plate-detection) (Kaggle, `andrewmvd/car-plate-detection`) : 433 images PNG, annotations Pascal VOC (XML), une classe `licence`.
 - **Contrainte** : CPU uniquement (YOLOv8-nano, `imgsz=320`).
 - **Explications pas à pas** (notions, exemples chiffrés, lecture des résultats) : [docs/explications.md](docs/explications.md).
+- **Où en est-on ?** [docs/resume_avancement.md](docs/resume_avancement.md) ; **pourquoi ces choix ?** [docs/journal_decisions.md](docs/journal_decisions.md).
+
+> **Résultats actuels PROVISOIRES** (annotations non relues) : 94,8 % des caractères de test bien reconnus (SVM) ; sur la chaîne complète, 14 plaques de val sur 24 lues sans aucune erreur (58 %), et 14 sur 16 quand le découpage est bon.
 
 ## Auteures
 
@@ -25,8 +28,8 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 |---|---|---|
 | **1. Prétraitement** | Redimensionnement en 320x320 (letterbox par défaut, ou étirement). Ouverture puis fermeture morphologique (OpenCV), appliquées surtout à la plaque binarisée en pleine résolution, avant la segmentation | `src/preprocessing.py` |
 | **2. Extraction de caractéristiques** | (a) Détection de la plaque avec **YOLOv8-nano** (ultralytics, CPU, `imgsz=320`). (b) Segmentation des caractères de la plaque recadrée par **contours OpenCV** : niveaux de gris, binarisation adaptative (comparée à Otsu), `findContours`, filtrage par ratio hauteur/largeur et par aire, tri de gauche à droite | `src/convert_voc_to_yolo.py`, `src/train_detector.py`, `src/detect_plate.py`, `src/segment_chars.py` |
-| **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV` + `GroupKFold`) comparés sur deux types de features : **pixels bruts** (20x20, proportions gardées) et **HOG** (skimage) | `src/build_char_dataset.py`, `src/features.py`, `src/train_classifier.py` |
-| **4. Inférence** | Image → chaîne alphanumérique complète de la plaque | `src/recognize.py` |
+| **3. Apprentissage** | Classifieurs **K-NN** et **SVM** (scikit-learn, `GridSearchCV` + `GroupKFold`) comparés sur deux types de features : **pixels bruts** (20x20, proportions gardées) et **HOG** (skimage). Classes rares complétées par augmentation et caractères synthétiques (train uniquement) | `src/build_char_dataset.py`, `src/features.py`, `src/augment.py`, `src/train_classifier.py` |
+| **4. Inférence** | Image → chaîne alphanumérique complète de la plaque, correction lettre/chiffre selon le format (Inde, Royaume-Uni), évaluation sur les photos de val | `src/recognize.py`, `src/run_all.py` |
 
 ## Arborescence
 
@@ -39,8 +42,9 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   └── chars/        segmented/<plaque>/NN.png + segmentation.json, dataset_<source>.npz (ignoré)
 ├── annotations/      versionné : image_groups.csv (copies), plates_reference_sample.csv (43 plaques lues),
 │                     plates_proposals.csv (289 propositions à vérifier),
-│                     plates_sara.csv / plates_marwa.csv (annotations), plates_annotations.csv (fusion)
-├── docs/explications.md  explications détaillées de chaque étape
+│                     plates_sara.csv / plates_marwa.csv (annotations), plates_annotations.csv (fusion),
+│                     plates_provisional.csv (annotations PROVISOIRES, générées)
+├── docs/             explications.md (chaque étape), journal_decisions.md, resume_avancement.md, images/
 ├── models/           yolov8n_plate.pt versionné ; autres poids et .joblib ignorés
 ├── notebooks/        exploration et démonstration
 ├── outputs/          figures de contrôle, prédictions       (ignoré)
@@ -57,9 +61,12 @@ image ─► [1] prétraitement ─► [2a] YOLOv8n ─► plaque ─► [2b] se
 │   ├── annotate.py            outil d'annotation semi-automatique (Streamlit)
 │   ├── merge_annotations.py   fusion des annotations de Sara et Marwa
 │   ├── build_char_dataset.py  annotations -> caractères 20x20 étiquetés, split train/test par groupe
+│   ├── provisional_annotations.py  annotations provisoires (propositions sans hésitation)
 │   ├── features.py            normalisation 20x20, pixels bruts + HOG
+│   ├── augment.py             augmentation + caractères synthétiques (classes rares)
 │   ├── train_classifier.py    K-NN + SVM, GridSearchCV + GroupKFold, matrice de confusion
-│   └── recognize.py           pipeline complet image -> texte
+│   ├── recognize.py           pipeline complet image -> texte, évaluation, démo
+│   └── run_all.py             refait les étapes 3 et 4 en une commande
 ├── requirements.txt
 └── README.md
 ```
@@ -195,12 +202,26 @@ python -m src.build_char_dataset    # fusion des annotations -> data/chars/datas
 python -m src.train_classifier      # K-NN / SVM x pixels bruts / HOG, GridSearchCV + GroupKFold (5 plis)
                                     # -> outputs/classifier_annotations_* + models/char_classifier.joblib
 python -m src.features --figure     # figure explicative de HOG -> docs/images/hog_example.png
+python -m src.augment               # figure de l'augmentation -> docs/images/augmentation_example.png
 ```
 
 - Le test (`val` du détecteur) contient des photos que ni YOLO ni le classifieur n'ont vues ; tous les caractères d'une photo et de ses copies sont du même côté.
 - Le meilleur modèle est choisi sur la validation croisée, **pas** sur le test.
-- Pour tester le code sans les annotations : `--source reference` (43 plaques de référence ; scores non significatifs).
-- Classes rares (< 10 exemples d'entraînement) : la solution (augmentation, caractères synthétiques, regroupement) sera choisie après l'annotation, au vu de la vraie répartition.
+- En attendant l'annotation : `--source provisional` (propositions de lecture sans hésitation, **résultats PROVISOIRES**). Pour tester le code seul : `--source reference` (43 plaques ; scores non significatifs).
+- Classes rares (< 10 exemples d'entraînement) et absentes (Q) : augmentation jusqu'à 40 exemples par classe + 20 caractères synthétiques par classe (polices proches des plaques), **sur le train uniquement** ; le test et les plis de validation ne contiennent que de vrais caractères. `--augment auto` (défaut) compare « aucune », « augmentation » et « augmentation + synthétiques » en validation croisée.
+
+## Phase 4 : de la photo au texte
+
+```bash
+python -m src.recognize --image data/raw/images/Cars39.png     # démo : affiche la photo avec la boîte et le texte
+                                                               # (--no-show : enregistre seulement dans outputs/)
+python -m src.recognize --evaluate --source provisional        # évaluation sur les photos de val
+python -m src.run_all --source provisional                     # étapes 3 + 4 d'un coup (provisoire)
+python -m src.run_all --source annotations                     # idem, quand l'annotation sera finie
+```
+
+- Correction lettre/chiffre selon le format de la plaque (Inde, Royaume-Uni), seulement vers un « sosie » (8↔B, 0↔O…) ; désactivable avec `--no-correction`.
+- Mesures : précision par caractère, % de plaques entièrement correctes, distance d'édition moyenne ; cause de chaque échec (détection, segmentation ou classification) ; galeries dans `outputs/recognize_<source>_{successes,failures}.png`.
 
 ## État d'avancement
 
@@ -215,5 +236,7 @@ python -m src.features --figure     # figure explicative de HOG -> docs/images/h
 - [ ] Annotation des plaques (Sara + Marwa)
 - [x] Pré-remplissage de toutes les plaques (propositions « à vérifier »)
 - [x] Phase 3 : code du dataset de caractères, features (pixels bruts / HOG), K-NN / SVM (testé sur la référence)
-- [ ] Phase 3 : entraînement complet sur les annotations validées
-- [ ] Phase 4 : pipeline de reconnaissance de bout en bout
+- [x] Annotations provisoires + classes rares (augmentation, synthétiques) + entraînement provisoire (SVM : 94,8 % des caractères de test)
+- [x] Phase 4 : pipeline de bout en bout, correction par format, évaluation, démo, `run_all` (provisoire : 58 % de plaques exactes)
+- [ ] Relancer `python -m src.run_all --source annotations` sur les annotations validées et mettre à jour les résultats
+- [ ] Améliorer la segmentation (cause de 8 échecs sur 10)
