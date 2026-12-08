@@ -169,7 +169,7 @@ python -m src.merge_annotations             # -> annotations/plates_annotations.
    - Inde : 2 lettres (État) + 2 chiffres (district) + 1 à 3 lettres + 4 chiffres, par ex. `KL01CA2555` ;
    - Royaume-Uni : 2 lettres + 2 chiffres + 3 lettres, par ex. `PU18BES`.
 
-   Ainsi, dans `KL01CA2555`, la 3e position est forcément un chiffre : c'est un `0`, pas un `O`. **Si la forme et le format ne suffisent pas à trancher, marquer la plaque « Illisible ».**
+   Ainsi, dans `KL01CA2555`, les 3e et 4e positions forment le numéro du district : ce sont **toujours des chiffres**, mais pas forcément `0` (par ex. `KL10…`, `KL45…`). Un rond à ces positions est donc un `0`, jamais un `O`, et un trait vertical est un `1`, jamais un `I`. **Si la forme et le format ne suffisent pas à trancher, marquer la plaque « Illisible ».**
 3. **Refuser la plaque si un caractère est mal découpé, même si le compte est juste.** Exemples : deux lettres collées dans une même case, une lettre coupée en deux, un morceau de décor pris pour un caractère. Il suffit de décocher la case de ce caractère : **toute la plaque** est alors exclue de l'apprentissage. Son texte est gardé pour l'évaluation finale. Si c'est la lettre tapée qui est fausse (et non le découpage), corriger le texte au lieu de décocher.
 4. **Relire toutes les plaques « à vérifier »** (filtre « À vérifier » dans la barre latérale). Ce sont les 43 plaques de la référence, pré-remplies : elles ne sont pas prises en compte tant qu'on ne les a pas validées (ou marquées autrement).
 

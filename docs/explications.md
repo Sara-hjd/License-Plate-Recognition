@@ -549,7 +549,7 @@ De haut en bas :
 
 Comme nous sommes deux à annoter, il faut des **règles communes**. Sinon, l'une écrirait « KL-01 » et l'autre « KL01 », ou l'une lirait un « O » là où l'autre lit un « 0 », et K-NN apprendrait les deux à la fois. Les règles complètes sont dans le README (section « Règles d'annotation »). En résumé :
 1. seulement des lettres et chiffres en majuscules, sans espaces, tirets ni points (l'outil s'en charge) ;
-2. pour O/0, I/1, B/8, S/5 : se fier à la forme et au **format du pays**. En Inde, `KL01CA2555` = 2 lettres + 2 chiffres + lettres + 4 chiffres, donc la 3e position est un chiffre (`0`, pas `O`). S'il reste un doute : « Illisible » ;
+2. pour O/0, I/1, B/8, S/5 : se fier à la forme et au **format du pays**. En Inde, `KL01CA2555` = 2 lettres + 2 chiffres + lettres + 4 chiffres, donc les 3e et 4e positions (le numéro du district) sont **toujours des chiffres**, mais pas forcément `0` : `KL01`, `KL10`, `KL45`… Un rond à ces positions est un `0`, jamais un `O`. S'il reste un doute : « Illisible » ;
 3. un caractère mal découpé, même si le compte est juste : on décoche sa case, et **toute la plaque** sort de l'apprentissage ;
 4. relire toutes les plaques « à vérifier ».
 
